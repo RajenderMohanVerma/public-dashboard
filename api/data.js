@@ -8,6 +8,7 @@
  */
 const { collect } = require('../lib/collector');
 const store = require('../lib/store');
+const { mergeSeed } = require('../lib/seed');
 
 const STALE_MS = 2 * 3600 * 1000;
 let collecting = null; // de-dupe concurrent refreshes in the same instance
@@ -30,8 +31,8 @@ async function refreshIfStale() {
 module.exports = async (req, res) => {
   try {
     await refreshIfStale();
-    const payload = await store.getPayload();
-    if (!payload) {
+    const raw = await store.getPayload();
+    if (!raw) {
       res.status(503).json({
         error: 'No data collected yet. Try again in a moment.',
         collectedAt: null,
@@ -41,6 +42,9 @@ module.exports = async (req, res) => {
       });
       return;
     }
+    // Fill past-week history (videos + day snapshots) from the recorded
+    // seed — live DB rows always win; the seed only fills gaps.
+    const payload = mergeSeed(raw);
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json(payload);
   } catch (e) {

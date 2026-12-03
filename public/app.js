@@ -88,12 +88,46 @@ function videosOf(key) { return (DATA.videos || []).filter((v) => v.accountKey =
 function account(key) { return (DATA.accounts && DATA.accounts[key]) || {}; }
 function sortedByDate(vids) { return vids.slice().sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)); }
 function byViews(vids) { return vids.filter((v) => isNum(v.views)).slice().sort((a, b) => b.views - a.views); }
+function byMetric(vids, metric) { return vids.filter((v) => isNum(v[metric])).slice().sort((a, b) => b[metric] - a[metric]); }
+/* Sum of a metric over the uploads where the platform actually published it
+ * (e.g. Instagram likes/comments from recorded data). null when none known. */
+function trackedSum(key, metric) {
+  const known = videosOf(key).filter((v) => isNum(v[metric]));
+  if (!known.length) return null;
+  return known.reduce((s, v) => s + v[metric], 0);
+}
+function trackedAvg(key, metric) {
+  const known = videosOf(key).filter((v) => isNum(v[metric]));
+  if (!known.length) return null;
+  return Math.round(known.reduce((s, v) => s + v[metric], 0) / known.length);
+}
+/* Followers change between the last two DISTINCT days that have a recorded
+ * snapshot value for this account (from merged history). null when unknown. */
+function followersDelta(key) {
+  const hs = (DATA.history || []).filter((h) => h.accounts && h.accounts[key] && isNum(h.accounts[key].followers))
+    .slice().sort((a, b) => new Date(a.collectedAt) - new Date(b.collectedAt));
+  if (hs.length < 2) return null;
+  const last = hs[hs.length - 1];
+  const lastDay = dayKey(last.collectedAt);
+  for (let i = hs.length - 2; i >= 0; i--) {
+    if (dayKey(hs[i].collectedAt) !== lastDay) {
+      return { delta: last.accounts[key].followers - hs[i].accounts[key].followers, fromDay: dayKey(hs[i].collectedAt), toDay: lastDay };
+    }
+  }
+  return null;
+}
+/* Recorded followers value for one account on one IST day (null = not recorded). */
+function dayFollowers(key, day) {
+  const hs = (DATA.history || []).filter((h) => dayKey(h.collectedAt) === day && h.accounts && h.accounts[key] && isNum(h.accounts[key].followers));
+  return hs.length ? hs[hs.length - 1].accounts[key].followers : null;
+}
 function platPill(a) {
   return a.platform === 'youtube' ? '<span class="pill yt">▶ YouTube</span>' : '<span class="pill ig">📸 Instagram</span>';
 }
 function avatarHtml(key) {
   const a = account(key);
-  if (a.avatar) return `<img class="avatar" src="${esc(a.avatar)}" alt="" loading="lazy" onerror="this.outerHTML=avatarFallback('${key}')"/>`;
+  const src = a.avatar || (window.BUNDLED_AVATARS && window.BUNDLED_AVATARS[key]) || null;
+  if (src) return `<img class="avatar" src="${esc(src)}" alt="" loading="lazy" onerror="this.outerHTML=avatarFallback('${key}')"/>`;
   return avatarFallback(key);
 }
 function avatarFallback(key) {
@@ -179,9 +213,12 @@ function videoRow(v, opts) {
   opts = opts || {};
   const m = ACCOUNT_META[v.accountKey];
   const metricVal = opts.metric ? v[opts.metric] : v.views;
+  const thumb = v.thumbnail
+    ? `<img class="vthumb" src="${esc(v.thumbnail)}" alt="" loading="lazy"/>`
+    : `<div class="vthumb vthumb-ph">${v.platform === 'instagram' ? '📸' : '▶️'}</div>`;
   return `<div class="vrow reveal">
     ${opts.rank ? `<div class="rank">${opts.rank <= 3 ? ['🥇', '🥈', '🥉'][opts.rank - 1] : '#' + opts.rank}</div>` : ''}
-    <a href="${esc(v.link)}" target="_blank" rel="noopener"><img class="vthumb" src="${esc(v.thumbnail || '')}" alt="" loading="lazy"/></a>
+    <a href="${esc(v.link)}" target="_blank" rel="noopener">${thumb}</a>
     <div class="vmeta">
       <a class="vtitle" href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.title)}</a>
       <div class="vsub">
@@ -199,10 +236,18 @@ function accountCard(key) {
   const vids = videosOf(key);
   const today = vids.filter((v) => dayKey(v.publishedAt) === todayKey(0)).length;
   const mi = milestoneInfo(a.followers);
-  const ranked = byViews(vids);
+  // Ranking: views first; Instagram uploads carry likes instead — rank by
+  // likes there (real recorded values), never by an invented number.
+  let ranked = byViews(vids);
+  let rankMetric = 'views';
+  if (!ranked.length) { ranked = byMetric(vids, 'likes'); rankMetric = 'likes'; }
   const top = a.topUpload || ranked[0] || null;
   const top3 = ranked.slice(0, 3);
-  const avgViews = vids.length && ranked.length ? Math.round(ranked.reduce((s, v) => s + v.views, 0) / ranked.length) : null;
+  const avgViews = vids.length && byViews(vids).length ? Math.round(byViews(vids).reduce((s, v) => s + v.views, 0) / byViews(vids).length) : null;
+  const likesSum = trackedSum(key, 'likes');
+  const commentsSum = trackedSum(key, 'comments');
+  const avgLikes = trackedAvg(key, 'likes');
+  const fDelta = followersDelta(key);
   const subLabel = a.platform === 'youtube' ? 'Subscribers' : 'Followers';
   return `<div class="card reveal">
     <div class="acct-head">
@@ -215,23 +260,23 @@ function accountCard(key) {
           ${a.stale ? '<span class="pill stale">stale — last known</span>' : '<span class="pill live"><span class="pulse-dot"></span>live data</span>'}
         </div>
       </div>
-      <div class="acct-big"><div class="big-num" data-count="${isNum(a.followers) ? a.followers : ''}">${fmt(a.followers)}</div><div class="big-lab">${subLabel}</div></div>
+      <div class="acct-big"><div class="big-num" data-count="${isNum(a.followers) ? a.followers : ''}">${fmt(a.followers)}</div><div class="big-lab">${subLabel}</div>${fDelta && fDelta.delta !== 0 ? `<div class="big-delta ${fDelta.delta > 0 ? 'up' : 'down'}">${fDelta.delta > 0 ? '▲ +' : '▼ '}${fmt(fDelta.delta)} <span>pichle record se</span></div>` : ''}</div>
     </div>
     <div class="stat-grid">
       <div class="stat"><div class="v">${fmt(a.totalViews)}</div><div class="l">${a.platform === 'youtube' ? 'Total views' : 'Views (not public)'}</div></div>
-      <div class="stat"><div class="v">—</div><div class="l">Likes (total, public nahi)</div></div>
-      <div class="stat"><div class="v">—</div><div class="l">Comments (total, public nahi)</div></div>
+      <div class="stat"><div class="v">${likesSum == null ? '—' : fmt(likesSum)}</div><div class="l">${likesSum == null ? 'Likes (public nahi)' : 'Likes (tracked uploads)'}</div></div>
+      <div class="stat"><div class="v">${commentsSum == null ? '—' : fmt(commentsSum)}</div><div class="l">${commentsSum == null ? 'Comments (public nahi)' : 'Comments (tracked uploads)'}</div></div>
       <div class="stat"><div class="v">${isNum(a.uploadsCount) ? fmt(a.uploadsCount) : fmt(vids.length)}</div><div class="l">${isNum(a.uploadsCount) ? 'Uploads' : 'Uploads tracked'}</div></div>
       <div class="stat"><div class="v">${fmt(today)}</div><div class="l">Uploads today</div></div>
-      <div class="stat"><div class="v">${avgViews == null ? '—' : fmt(avgViews)}</div><div class="l">Avg views / upload (tracked)</div></div>
+      <div class="stat"><div class="v">${avgViews != null ? fmt(avgViews) : avgLikes != null ? fmt(avgLikes) : '—'}</div><div class="l">${avgViews != null ? 'Avg views / upload (tracked)' : avgLikes != null ? 'Avg likes / upload (tracked)' : 'Avg views / upload (tracked)'}</div></div>
     </div>
     ${mi && mi.next ? `<div class="mile">
       <div class="mile-txt"><span>Next milestone: ${fmt(mi.next)} ${subLabel.toLowerCase()}</span><span>${mi.pct}% • ${fmt(mi.remaining)} to go</span></div>
       <div class="mile-bar"><div class="mile-fill anim" style="width:${mi.pct}%"></div></div>
     </div>` : ''}
-    ${top ? `<div class="top-upload">🏆 Top upload: <a href="${esc(top.link)}" target="_blank" rel="noopener">${esc(top.title)}</a><br/>${fmt(top.views)} views</div>` : ''}
+    ${top ? `<div class="top-upload">🏆 Top upload: <a href="${esc(top.link)}" target="_blank" rel="noopener">${esc(top.title)}</a><br/>${fmt(rankMetric === 'views' ? top.views : top.likes)} ${rankMetric}</div>` : ''}
     ${top3.length ? `<button class="btn ghost top3-btn" data-top3="${key}">Top 3 uploads dekho ▾</button>
-    <div class="top3-list" id="top3-${key}" hidden>${top3.map((v, i) => videoRow(v, { rank: i + 1 })).join('')}</div>` : ''}
+    <div class="top3-list" id="top3-${key}" hidden>${top3.map((v, i) => videoRow(v, { rank: i + 1, metric: rankMetric })).join('')}</div>` : ''}
     ${a.platform === 'instagram' && !a.ok ? `<div class="top-upload">ℹ️ Instagram does not publish profile counts to anonymous visitors right now, so fresh numbers are unavailable — shown as “—” rather than guessed.</div>` : ''}
     <div style="margin-top:13px"><a href="${esc(a.url || '#')}" target="_blank" rel="noopener">Open channel →</a></div>
   </div>`;
@@ -368,17 +413,49 @@ function platformPage(el, platform) {
 function accountDetail(el, key, platform) {
   const a = account(key), m = ACCOUNT_META[key];
   const vids = sortedByDate(videosOf(key));
-  const top = byViews(vids).slice(0, 5);
+  // Rank by views where they exist, else by likes (Instagram recorded data).
+  const rankMetric = byViews(vids).length ? 'views' : 'likes';
+  const top = byMetric(vids, rankMetric).slice(0, 5);
+  const today = todayKey(0);
+  const bestToday = byMetric(vids.filter((v) => dayKey(v.publishedAt) === today), rankMetric)[0] || null;
+  const weekVids = vids.filter((v) => { const dk = dayKey(v.publishedAt); return dk && dk >= todayKey(6) && dk <= today; });
+  const bestWeek = byMetric(weekVids, rankMetric)[0] || null;
+  const kindMap = {};
+  vids.forEach((v) => { kindMap[v.kind || 'video'] = (kindMap[v.kind || 'video'] || 0) + 1; });
+  const seriesMap = {};
+  vids.forEach((v) => { const s = seriesOf(v.title); seriesMap[s] = seriesMap[s] || { count: 0, latest: 0 }; seriesMap[s].count++; seriesMap[s].latest = Math.max(seriesMap[s].latest, episodeOf(v.title) || 0); });
+  const seriesRows = Object.entries(seriesMap).map(([s, x]) => ({ s, ...x })).sort((a, b) => b.count - a.count).slice(0, 6);
+  const trendPts = (DATA.history || []).filter((h) => h.accounts && h.accounts[key] && isNum(h.accounts[key].followers))
+    .map((h) => ({ x: dayKey(h.collectedAt), y: h.accounts[key].followers }));
+  // collapse to one point per day (last value of the day)
+  const trendByDay = {};
+  trendPts.forEach((p) => { if (p.x) trendByDay[p.x] = p.y; });
+  const trendDays = Object.keys(trendByDay).sort();
+  const bestRow = (label, v) => v ? `<div class="rec-row"><span>${label}</span><b style="text-align:right;max-width:62%">${esc(v.title.slice(0, 46))}${v.title.length > 46 ? '…' : ''} — ${fmt(v[rankMetric])} ${rankMetric}</b></div>` : `<div class="rec-row"><span>${label}</span><b>—</b></div>`;
   el.innerHTML = `
     <button class="btn ghost" id="backBtn">← Saare ${platform === 'youtube' ? 'channels' : 'accounts'}</button>
     <div class="grid" style="grid-template-columns:1fr;margin-top:14px">${accountCard(key)}</div>
-    ${platform === 'youtube' ? `<div class="grid two" style="margin-top:16px">
+    <div class="grid two" style="margin-top:16px">
       <div><div class="section-head"><h2>🏆 Top uploads</h2></div>
-        ${top.length ? `<div class="vlist">${top.map((v, i) => videoRow(v, { rank: i + 1 })).join('')}</div>` : '<div class="empty">No view data yet.</div>'}</div>
+        ${top.length ? `<div class="vlist">${top.map((v, i) => videoRow(v, { rank: i + 1, metric: rankMetric })).join('')}</div>` : '<div class="empty">No ranked data yet.</div>'}</div>
       <div><div class="section-head"><h2>🕒 Latest uploads</h2></div>
-        ${vids.length ? `<div class="vlist">${vids.slice(0, 8).map((v) => videoRow(v)).join('')}</div>` : '<div class="empty">No uploads tracked yet.</div>'}</div>
-    </div>` : `<div class="card" style="margin-top:16px"><h3>About this data</h3>
-      <p style="color:var(--muted);font-size:14px;line-height:1.65;margin-top:6px">Instagram public data limited hai — jo number platform public nahi deta woh “—” dikhta hai. ${a.error ? '<br/>Last check: ' + esc(a.error) : ''}</p></div>`}`;
+        ${vids.length ? `<div class="vlist">${vids.slice(0, 8).map((v) => videoRow(v, { metric: rankMetric })).join('')}</div>` : '<div class="empty">No uploads tracked yet.</div>'}</div>
+    </div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card reveal"><h3>🏅 Best — aaj aur is hafte</h3>
+        ${bestRow('Best today', bestToday)}
+        ${bestRow('Best this week', bestWeek)}
+        <h4 class="sub-h" style="margin-top:16px">🎞️ Format breakdown</h4>
+        ${Object.entries(kindMap).map(([k, n]) => `<div class="rec-row"><span>${esc(k)}</span><b>${n} uploads</b></div>`).join('') || '<div class="empty">No uploads tracked.</div>'}
+      </div>
+      <div class="card reveal"><h3>📚 Series breakdown</h3>
+        ${seriesRows.length ? seriesRows.map((r) => `<div class="rec-row"><span>${esc(r.s)}</span><b>${r.count} uploads${r.latest ? ` • latest Ep/Part ${r.latest}` : ''}</b></div>`).join('') : '<div class="empty">Series data abhi nahi.</div>'}
+        <h4 class="sub-h" style="margin-top:16px">📈 ${platform === 'youtube' ? 'Subscribers' : 'Followers'} trend (recorded)</h4>
+        ${trendDays.length >= 2 ? `<div class="chart-box" style="box-shadow:none;padding:10px">${lineChart([{ label: m.name + ' ' + m.handle, color: m.color, points: trendDays.map((d) => ({ x: d, y: trendByDay[d] })) }], 560, 170)}</div>` : `<p class="note">Trend ke liye kam se kam 2 recorded din chahiye — abhi ${trendDays.length} din recorded hai.</p>`}
+      </div>
+    </div>
+    ${platform === 'instagram' ? `<div class="card" style="margin-top:16px"><h3>About this data</h3>
+      <p style="color:var(--muted);font-size:14px;line-height:1.65;margin-top:6px">Instagram public data limited hai — per-Reel views platform public nahi deta, isliye ranking likes par hai (recorded asli counts). Jo number kahin recorded nahi, woh “—” dikhta hai. ${a.error ? '<br/>Last check: ' + esc(a.error) : ''}</p></div>` : ''}`;
   $('#backBtn').onclick = () => { uiState.platform[platform] = null; render(); };
   wireTop3(el);
   postRender(el);
@@ -386,11 +463,26 @@ function accountDetail(el, key, platform) {
 
 /* ---------------- DAY-WISE (mirror: Date Navigator, Din ka summary, Din ka graph, Is din ke uploads, multi-day) ---------------- */
 function dayVidsAll(day) { return (DATA.videos || []).filter((v) => dayKey(v.publishedAt) === day); }
+/* Per-day metric from tracked uploads. Views: summed (uploads without a
+ * public view count add 0, as before). Likes/comments: summed ONLY over
+ * uploads where the value is actually known (Instagram recorded data) —
+ * null when nothing is known, never padded with invented zeros.
+ * Score: views+likes+comments over known values (the private dashboard's
+ * composite), null when nothing at all is known that day. */
+function knownSum(vids, metric) {
+  const known = vids.filter((v) => isNum(v[metric]));
+  return known.length ? known.reduce((s, v) => s + v[metric], 0) : null;
+}
 function dayMetric(day, metric) {
   const dv = dayVidsAll(day);
   if (metric === 'uploads') return dv.length;
   if (metric === 'views') return dv.reduce((s, v) => s + (v.views || 0), 0);
-  return null; // likes / comments / score: not published per-day publicly
+  if (metric === 'likes' || metric === 'comments') return knownSum(dv, metric);
+  if (metric === 'score') {
+    const parts = ['views', 'likes', 'comments'].map((mm) => knownSum(dv, mm)).filter((x) => x != null);
+    return parts.length ? parts.reduce((s, x) => s + x, 0) : null;
+  }
+  return null;
 }
 function renderDaywise(el) {
   const st = uiState.daywise;
@@ -398,7 +490,7 @@ function renderDaywise(el) {
   const days14 = []; for (let i = 13; i >= 0; i--) days14.push(todayKey(i));
   const dv = dayVidsAll(selDay);
   const best = byViews(dv)[0] || null;
-  const metricOk = st.metric === 'views' || st.metric === 'uploads';
+  const metricOk = metricHasData(st.metric, days14);
   const last7 = []; for (let i = 6; i >= 0; i--) last7.push(todayKey(i));
   const maxBar = Math.max(1, ...last7.map((d) => dayVidsAll(d).length));
   let list = dv.slice();
@@ -432,14 +524,14 @@ function renderDaywise(el) {
     <div class="section">
       <div class="section-head"><h2>📋 Din ka summary</h2></div>
       <div class="kpis">
-        <div class="kpi"><div class="v">${best ? fmt(best.views) : '—'}</div><div class="l">Din ka best upload — views</div></div>
-        <div class="kpi"><div class="v">${dv.length ? esc(ACCOUNT_META[ACCOUNT_ORDER.map((k) => [k, dv.filter((v) => v.accountKey === k).length]).sort((a, b) => b[1] - a[1])[0][0]].handle) : '—'}</div><div class="l">Sabse active account is din</div></div>
-        <div class="kpi"><div class="v">—</div><div class="l">Likes (din ke hisaab se public nahi)</div></div>
-        <div class="kpi"><div class="v">—</div><div class="l">Comments (din ke hisaab se public nahi)</div></div>
+        <div class="kpi"><div class="v">${dv.length}</div><div class="l">Uploads is din (kul ginati)</div></div>
+        <div class="kpi"><div class="v">${fmt(dayMetric(selDay, 'views'))}</div><div class="l">Views — is din ke uploads par</div></div>
+        <div class="kpi"><div class="v">${dayMetric(selDay, 'likes') == null ? '—' : fmt(dayMetric(selDay, 'likes'))}</div><div class="l">Likes — jahan recorded hai</div></div>
+        <div class="kpi"><div class="v">${dayMetric(selDay, 'comments') == null ? '—' : fmt(dayMetric(selDay, 'comments'))}</div><div class="l">Comments — jahan recorded hai</div></div>
       </div>
       ${best ? `<div class="card" style="margin-top:14px"><h3>🏆 Din ka best upload</h3><div class="vlist" style="margin-top:10px">${videoRow(best)}</div></div>` : ''}
       <div class="grid accounts" style="margin-top:14px">
-        ${ACCOUNT_ORDER.map((k) => { const kv = dv.filter((v) => v.accountKey === k); return `<div class="stat" style="padding:14px"><div class="v">${kv.length} uploads</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} • ${fmt(kv.reduce((s, v) => s + (v.views || 0), 0))} views</div></div>`; }).join('')}
+        ${ACCOUNT_ORDER.map((k) => { const kv = dv.filter((v) => v.accountKey === k); const fl = dayFollowers(k, selDay); return `<div class="stat" style="padding:14px"><div class="v">${kv.length} uploads</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} • ${fmt(kv.reduce((s, v) => s + (v.views || 0), 0))} views${fl != null ? ` • ${fmt(fl)} ${ACCOUNT_META[k].platform === 'youtube' ? 'subscribers' : 'followers'} (recorded)` : ''}</div></div>`; }).join('')}
       </div>
     </div>
 
@@ -451,7 +543,7 @@ function renderDaywise(el) {
       </div>
       ${metricOk ? `<div class="chart-box">${lineChart(ACCOUNT_ORDER.map((k) => ({ label: ACCOUNT_META[k].name + ' ' + ACCOUNT_META[k].handle, color: ACCOUNT_META[k].color, points: days14.map((d) => ({ x: d, y: dv0(k, d, st.metric) })) })), 860, 250)}</div>
       <p class="note">Har line ek hi account ki hai — koi combined total nahi dikhaya gaya.</p>`
-      : `<div class="empty">“${st.metric}” ka din-ke-hisaab se data platforms public nahi dete — isliye graph nahi banaya gaya. Views aur Uploads ke graph asli data se bante hain.</div>`}
+      : `<div class="empty">“${st.metric}” ka is range me koi recorded data nahi mila — isliye graph nahi banaya gaya. Jahan data recorded hai (jaise Instagram ke likes/comments), wahan graph asli numbers se banta hai.</div>`}
     </div>
 
     <div class="section">
@@ -475,10 +567,12 @@ function renderDaywise(el) {
         <button class="btn ghost" id="mdCsv">⬇ Summary CSV</button>
       </div>
       ${metricOk ? `<div class="chart-box">${lineChart(ACCOUNT_ORDER.map((k) => ({ label: ACCOUNT_META[k].name + ' ' + ACCOUNT_META[k].handle, color: ACCOUNT_META[k].color, points: rangeDays.map((d) => ({ x: d, y: dv0(k, d, st.metric) })) })), 860, 220)}</div>` : ''}
-      <div class="card" style="margin-top:14px;overflow-x:auto">
+      <div class="card" style="margin-top:14px">
+        <div class="tscroll">
         <table class="cmp"><tr><th>Din</th>${ACCOUNT_ORDER.map((k) => `<th>${esc(ACCOUNT_META[k].handle)} uploads</th><th>${esc(ACCOUNT_META[k].handle)} views</th>`).join('')}</tr>
         ${rangeDays.slice().reverse().map((d) => `<tr><td>${prettyDay(d)}</td>${ACCOUNT_ORDER.map((k) => { const dd = dayVidsAll(d).filter((v) => v.accountKey === k); return `<td>${dd.length}</td><td>${fmt(dd.reduce((s, v) => s + (v.views || 0), 0))}</td>`; }).join('')}</tr>`).join('')}
         </table>
+        </div>
       </div>
     </div>`;
 
@@ -500,7 +594,19 @@ function renderDaywise(el) {
 }
 function dv0(key, day, metric) {
   const kv = videosOf(key).filter((v) => dayKey(v.publishedAt) === day);
-  return metric === 'uploads' ? kv.length : kv.reduce((s, v) => s + (v.views || 0), 0);
+  if (metric === 'uploads') return kv.length;
+  if (metric === 'views') return kv.reduce((s, v) => s + (v.views || 0), 0);
+  if (metric === 'likes' || metric === 'comments') return knownSum(kv, metric);
+  if (metric === 'score') {
+    const parts = ['views', 'likes', 'comments'].map((mm) => knownSum(kv, mm)).filter((x) => x != null);
+    return parts.length ? parts.reduce((s, x) => s + x, 0) : null;
+  }
+  return null;
+}
+/* True when at least one account has at least one known point for the metric
+ * in the given day range — otherwise the honest no-data note is shown. */
+function metricHasData(metric, days) {
+  return ACCOUNT_ORDER.some((k) => days.some((d) => dv0(k, d, metric) != null));
 }
 
 /* ---------------- POORA DEKHO ---------------- */
@@ -551,8 +657,8 @@ function renderCharts(el) {
   if (acctFilter !== 'all') pool = pool.filter((v) => v.accountKey === acctFilter);
   pool = pool.slice().sort((a, b) => b[metric] - a[metric]);
   const top20 = pool.slice(0, 20);
-  const podium = metric === 'views' ? top20.slice(0, 3) : [];
-  const rest = metric === 'views' ? top20.slice(3) : top20;
+  const podium = top20.slice(0, 3);
+  const rest = top20.slice(3);
   // records (real, from tracked data)
   const allV = DATA.videos || [];
   const mostViewed = byViews(allV)[0] || null;
@@ -574,9 +680,9 @@ function renderCharts(el) {
         ${ACCOUNT_ORDER.map((k) => `<option value="${k}" ${k === acctFilter ? 'selected' : ''}>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</option>`).join('')}
       </select>
     </div>
-    ${metric !== 'views' ? `<div class="empty" style="margin-bottom:14px">YouTube's public RSS and Instagram do not publish per-video ${metric} counts, so no honest ranking exists for ${metric} yet. Views ranking is real public data.</div>` : ''}
-    ${podium.length ? `<div class="podium">${[podium[1], podium[0], podium[2]].filter(Boolean).map((v) => { const r = top20.indexOf(v) + 1; return `<div class="pod pod-${r} reveal"><div class="pod-medal">${['🥇', '🥈', '🥉'][r - 1]}</div><a href="${esc(v.link)}" target="_blank" rel="noopener"><img src="${esc(v.thumbnail || '')}" alt="" loading="lazy"/></a><div class="pod-title">${esc(v.title)}</div><div class="pod-acct" style="color:${ACCOUNT_META[v.accountKey].color}">${esc(ACCOUNT_META[v.accountKey].name)} ${esc(ACCOUNT_META[v.accountKey].handle)}</div><div class="pod-views">${fmt(v.views)} views</div><div class="pod-base"></div></div>`; }).join('')}</div>` : ''}
-    ${rest.length ? `<div class="vlist">${rest.map((v, i) => videoRow(v, { rank: (metric === 'views' ? 4 : 1) + i, metric })).join('')}</div>` : (metric === 'views' && !top20.length ? '<div class="empty">No uploads with public views data yet.</div>' : '')}
+    ${metric !== 'views' && !pool.length ? `<div class="empty" style="margin-bottom:14px">Is metric (${metric}) ke liye abhi koi recorded public count nahi hai, isliye ranking nahi banayi gayi. Jahan data recorded hota hai — jaise Instagram uploads ke likes/comments — wahan ranking asli numbers se banti hai.</div>` : ''}
+    ${podium.length ? `<div class="podium">${[podium[1], podium[0], podium[2]].filter(Boolean).map((v) => { const r = top20.indexOf(v) + 1; return `<div class="pod pod-${r} reveal"><div class="pod-medal">${['🥇', '🥈', '🥉'][r - 1]}</div><a href="${esc(v.link)}" target="_blank" rel="noopener">${v.thumbnail ? `<img src="${esc(v.thumbnail)}" alt="" loading="lazy"/>` : `<div class="pod-ph">${v.platform === 'instagram' ? '📸' : '▶️'}</div>`}</a><div class="pod-title">${esc(v.title)}</div><div class="pod-acct" style="color:${ACCOUNT_META[v.accountKey].color}">${esc(ACCOUNT_META[v.accountKey].name)} ${esc(ACCOUNT_META[v.accountKey].handle)}</div><div class="pod-views">${fmt(v[metric])} ${metric}</div><div class="pod-base"></div></div>`; }).join('')}</div>` : ''}
+    ${rest.length ? `<div class="vlist">${rest.map((v, i) => videoRow(v, { rank: 4 + i, metric })).join('')}</div>` : (metric === 'views' && !top20.length ? '<div class="empty">No uploads with public views data yet.</div>' : '')}
     <div class="grid two" style="margin-top:20px">
       <div class="card reveal"><h3>🏅 Records</h3>
         <div class="rec-row"><span>Sabse zyada views (ek upload)</span><b>${mostViewed ? fmt(mostViewed.views) + ' — ' + esc(mostViewed.title.slice(0, 40)) + '…' : '—'}</b></div>
@@ -602,6 +708,17 @@ function histFollowers(key, fromKey, toKey) {
   if (inWin.length < 2) return null;
   return inWin[inWin.length - 1].accounts[key].followers - inWin[0].accounts[key].followers;
 }
+/* Gain of any recorded account field between the first and last snapshot in
+ * a window, with the actual recorded days (honest labelling). */
+function histGain(key, field, fromKey, toKey) {
+  const hs = (DATA.history || []).filter((h) => h.accounts && h.accounts[key] && isNum(h.accounts[key][field]))
+    .filter((h) => { const d = dayKey(h.collectedAt); return d >= fromKey && d <= toKey; })
+    .slice().sort((a, b) => new Date(a.collectedAt) - new Date(b.collectedAt));
+  if (hs.length < 2) return null;
+  const first = hs[0], last = hs[hs.length - 1];
+  if (dayKey(first.collectedAt) === dayKey(last.collectedAt)) return null;
+  return { gain: last.accounts[key][field] - first.accounts[key][field], fromDay: dayKey(first.collectedAt), toDay: dayKey(last.collectedAt) };
+}
 function renderHafta(el) {
   const streak = uploadStreak();
   const actDays = []; for (let i = 6; i >= 0; i--) actDays.push(todayKey(i));
@@ -616,6 +733,7 @@ function renderHafta(el) {
       const tw = weekAgg(key, 0), lw = weekAgg(key, 1);
       const m = ACCOUNT_META[key];
       const fGain = histFollowers(key, todayKey(6), todayKey(0));
+      const tvGain = ACCOUNT_META[key].platform === 'youtube' ? histGain(key, 'totalViews', todayKey(6), todayKey(0)) : null;
       return `<div class="card reveal">
         <div class="acct-head">${avatarHtml(key)}<div>
           <div class="acct-name">${esc(m.name)}</div><div class="acct-handle">${esc(m.handle)} • ${m.platform}</div>
@@ -626,6 +744,7 @@ function renderHafta(el) {
           <span>Uploads: ${deltaHtml(tw.uploads, lw.uploads)}</span>
           <span>Views: ${deltaHtml(tw.views, lw.views)}</span>
           <span>${m.platform === 'youtube' ? 'Subscribers' : 'Followers'} is hafte: <b>${fGain == null ? '— (snapshot history abhi chhoti hai)' : (fGain >= 0 ? '+' : '') + fmt(fGain)}</b></span>
+          ${tvGain ? `<span>Channel total views: <b>${tvGain.gain >= 0 ? '+' : ''}${fmt(tvGain.gain)}</b> <span style="color:var(--muted)">(recorded: ${prettyDay(tvGain.fromDay)} → ${prettyDay(tvGain.toDay)})</span></span>` : ''}
         </div>
       </div>`;
     }).join('')}</div>
@@ -760,6 +879,9 @@ function renderCompare(el) {
     ['Uploads (public count)', A.uploadsCount, B.uploadsCount],
     ['Uploads tracked here', videosOf(ka).length, videosOf(kb).length],
     ['Uploads today', videosOf(ka).filter((v) => dayKey(v.publishedAt) === todayKey(0)).length, videosOf(kb).filter((v) => dayKey(v.publishedAt) === todayKey(0)).length],
+    ['Avg views / upload (tracked)', trackedAvg(ka, 'views'), trackedAvg(kb, 'views')],
+    ['Likes (tracked uploads)', trackedSum(ka, 'likes'), trackedSum(kb, 'likes')],
+    ['Followers badlav (pichle record se)', (followersDelta(ka) || {}).delta ?? null, (followersDelta(kb) || {}).delta ?? null],
     ['Uploads — this week', weekAgg(ka, 0).uploads, weekAgg(kb, 0).uploads],
     ['Views — this week uploads', weekAgg(ka, 0).views, weekAgg(kb, 0).views],
     ['Top upload views', A.topUpload ? A.topUpload.views : (byViews(videosOf(ka))[0] || {}).views ?? null, B.topUpload ? B.topUpload.views : (byViews(videosOf(kb))[0] || {}).views ?? null],
@@ -768,12 +890,14 @@ function renderCompare(el) {
   el.innerHTML = `
     <div class="controls">${sel('cmpA', ka)}<span style="font-weight:800;color:var(--muted)">VS</span>${sel('cmpB', kb)}</div>
     <div class="card reveal">
+      <div class="tscroll">
       <table class="cmp">
         <tr><th>Metric</th><th>${esc(ACCOUNT_META[ka].name)} ${esc(ACCOUNT_META[ka].handle)}</th><th>${esc(ACCOUNT_META[kb].name)} ${esc(ACCOUNT_META[kb].handle)}</th></tr>
         ${rows.map(([label, va, vb]) => `<tr><td style="color:var(--muted)">${label}</td>
           <td class="${isNum(va) && isNum(vb) && va > vb ? 'win' : ''}">${fmt(va)}</td>
           <td class="${isNum(va) && isNum(vb) && vb > va ? 'win' : ''}">${fmt(vb)}</td></tr>`).join('')}
       </table>
+      </div>
       <p class="note" style="margin-top:12px">“—” means the platform does not publish that metric. Green marks the higher value in that row only.</p>
     </div>
     <div class="grid two" style="margin-top:16px">${accountCard(ka)}${accountCard(kb)}</div>`;
@@ -787,7 +911,14 @@ function renderCompare(el) {
 function buildAlerts() {
   const out = [];
   const hs = (DATA.history || []).slice().sort((a, b) => new Date(a.collectedAt) - new Date(b.collectedAt));
-  const last = hs[hs.length - 1], prev = hs[hs.length - 2];
+  const last = hs[hs.length - 1];
+  // Compare the newest snapshot against the newest snapshot of an EARLIER
+  // day, so same-day re-collections don't hide real day-over-day growth.
+  let prev = null;
+  if (last) {
+    const lastDay = dayKey(last.collectedAt);
+    for (let i = hs.length - 2; i >= 0; i--) { if (dayKey(hs[i].collectedAt) !== lastDay) { prev = hs[i]; break; } }
+  }
   // naye uploads — pichle 24 ghante me published
   (DATA.videos || []).filter((v) => Date.now() - new Date(v.publishedAt).getTime() < 864e5)
     .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)).slice(0, 12)
@@ -882,6 +1013,12 @@ function renderPlanner(el) {
     </div>
 
     <div class="card reveal" style="margin-top:16px">
+      <h3>📚 Series performance</h3>
+      <p class="note">Har series ke kul uploads, average aur best performance — bilkul private dashboard ke series analysis ki tarah.</p>
+      ${seriesRows.length ? seriesRows.map((r) => `<div class="rec-row"><span>${esc(r.s)} <small style="color:var(--muted)">(${r.count} uploads${r.latest ? ` • latest Ep/Part ${r.latest}` : ''})</small></span><b>avg ${fmt(r.avg)} views • best ${fmt(Math.max(0, ...vids.filter((v) => seriesOf(v.title) === r.s).map((v) => v.views || 0)))} views</b></div>`).join('') : '<div class="empty">Series data abhi nahi.</div>'}
+    </div>
+
+    <div class="card reveal" style="margin-top:16px">
       <h3>💡 Next video ideas (series ke hisaab se)</h3>
       ${seriesRows.filter((r) => r.latest > 0).map((r) => `<div class="rec-row"><span>${esc(r.s)} — latest Episode/Part ${r.latest}</span><b>Agla: ${r.latest + 1}</b></div>`).join('') || '<div class="empty">Series data abhi nahi.</div>'}
     </div>
@@ -908,9 +1045,11 @@ function renderPlanner(el) {
 
     <div class="card reveal" style="margin-top:16px">
       <h3>🗓️ 7-day plan (pipeline pattern)</h3>
+      <div class="tscroll">
       <table class="cmp"><tr><th>Din</th><th>Plan</th></tr>
       ${['Somvaar', 'Mangalvaar', 'Budhvaar', 'Guruvaar', 'Shukravaar', 'Shanivaar', 'Ravivaar'].map((d, i) => `<tr><td>${d}</td><td>${i === 6 ? 'Hafta report dekho + agle hafte ki planning' : 'Roz ka schedule: Skibidi (Hindi YT 10), OddBloxx (5+5), Main Tenu (11 AM + 4 PM), GTA (8:33 PM)'}</td></tr>`).join('')}
       </table>
+      </div>
     </div>`;
   postRender(el);
 }
@@ -1000,6 +1139,8 @@ $('#refreshBtn').onclick = () => {
   $('#view').innerHTML = '<div class="skel-wrap" aria-hidden="true"><div class="skel skel-hero"></div><div class="skel-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div><p class="loading-note">Refreshing…</p>';
   load();
 };
+const refreshBtnM = $('#refreshBtnM');
+if (refreshBtnM) refreshBtnM.onclick = () => $('#refreshBtn').click();
 page = (location.hash || '#home').slice(1);
 if (!PAGES.some((p) => p.id === page)) page = 'home';
 window.addEventListener('hashchange', () => {

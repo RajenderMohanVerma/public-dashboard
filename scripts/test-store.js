@@ -101,14 +101,19 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
   assert.strictEqual(payload.accounts.yt_enjoy.followers, 100);
   console.log('store.js (pg): append-history + video-upsert + payload  OK');
 
-  // /api/data with a fresh snapshot -> no collection, returns payload
+  // /api/data with a fresh snapshot -> no collection, returns payload.
+  // Round 2: the handler merges lib/history-seed.json (313 recorded videos);
+  // the stub DB video must survive with its own fresher values (DB wins).
   const dataHandler = require('../api/data');
   let statusCode = null, body = null;
   const res = { status(c) { statusCode = c; return this; }, json(o) { body = o; return this; }, setHeader() {} };
   await dataHandler({}, res);
   assert.strictEqual(statusCode, 200);
-  assert.strictEqual(body.videos.length, 1);
-  console.log('api/data.js: fresh snapshot served, HTTP', statusCode, ' OK');
+  assert.strictEqual(body.videos.length, 314, 'merged payload = 1 DB video + 313 seed videos');
+  const stub = body.videos.find((v) => v.id === 'youtube:aaa');
+  assert.ok(stub && stub.views === 42, 'DB row wins over seed');
+  assert.ok(body.history.length >= 11, 'seed history days merged in');
+  console.log('api/data.js: fresh snapshot + seed merge served, HTTP', statusCode, ' OK');
 
   // /api/collect ADMIN_KEY gate
   process.env.ADMIN_KEY = 'test-key';

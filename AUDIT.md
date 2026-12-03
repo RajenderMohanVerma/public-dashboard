@@ -151,7 +151,8 @@ Home / YouTube / Instagram / Day-wise**. Desktop sidebar carries all data pages,
 - YouTube per-video likes/comments are not in the public feed → Likes/Comments rankings, totals
   and per-day values stay "—" with an explanation, never invented.
 - Snapshot history starts 2026-12-03 → weekly follower gains and milestone dates firm up as
-  history grows.
+  history grows. **(Superseded in Round 2 — see below: history is now seeded from the private
+  dashboard's recordings, 2026-11-23 → 2026-12-03.)**
 - No combined totals anywhere: every number belongs to one named account; ranked/activity
   lists label each row with its own account.
 
@@ -163,3 +164,125 @@ Home / YouTube / Instagram / Day-wise**. Desktop sidebar carries all data pages,
 - `scripts/audit-spa.js` — new full audit (85 checks)
 - `scripts/test-spa.js` — one label assertion updated to the mirrored label
 - `AUDIT.md` — this file
+
+---
+
+# Round 2 (2026-12-03, later) — feature parity + history seed + design elevation
+
+Rajender's feedback on the mirror: it matched "a little". Orders: (A) every page MORE
+professional, interactive, responsive, mobile-friendly, zero execution gaps; (B) ALL private
+dashboard features present; (C) fix the missing past-week data. Structure stays same-to-same;
+Chatbot stays out; per-account numbers only; honest "—".
+
+## Root cause of the data gap (confirmed)
+
+The public Neon DB's first snapshot is 2026-12-03 ~9:10 PM IST and the collector only fetches
+the latest 15 RSS videos per YouTube channel → the public payload had 30 videos and 2 history
+entries, all from one evening. The private Muse dashboard holds recorded data back to
+2026-11-23 (313 uploads). Fix = seed that recorded history into the public payload (below).
+
+## 1) Feature-parity diff (private Space → public site)
+
+Private features inventoried from `getdashboard` (accounts' full field set, dailyBreakdown,
+growthPlan, seriesOverview, undatedUploads) + the Space's pages.
+
+| Feature (private) | Public before R2 | Round-2 action |
+|---|---|---|
+| Followers / total views per account | ✅ | — |
+| IG total likes/comments per account (recorded: 1,009 / 100 on @enjoy_multi_games) | ❌ always "—" | ✅ FIXED — card tiles show tracked sums ("Likes (tracked uploads)") |
+| Avg views / avg likes / avg comments per account | ⚠️ avg views only | ✅ FIXED — avg likes fallback for IG; tracked avgs |
+| Followers delta on card (e.g. +30) | ❌ | ✅ FIXED — delta chip from merged history ("pichle record se") |
+| Milestone ladder + progress | ✅ | Dates deepened by seed history |
+| Followers/views trend per account | ❌ no trend UI | ✅ FIXED — recorded followers trend chart in account detail |
+| Best today / Best this week per account | ❌ | ✅ FIXED — detail page "Best — aaj aur is hafte" |
+| Format (kind) breakdown per account | ❌ | ✅ FIXED — detail page |
+| Series breakdown per account | ❌ (global only) | ✅ FIXED — detail page; Planner gained a Series performance block (count/avg/best/latest) |
+| Day-wise: per-day likes/comments/score | ❌ "—" + no-graph note | ✅ FIXED — summed over uploads where actually recorded (IG); graph lines draw; note only when a range has NO recorded data |
+| Day-wise summary tiles | ⚠️ best-upload + "—" tiles | ✅ FIXED — Uploads / Views / Likes / Comments real tiles; per-account tiles add recorded followers for the day |
+| Hafta: followers gain + channel total-views gain | ⚠️ followers only if history covered | ✅ FIXED via seed — +30 subscribers (85→115) and "+24,131 total views (recorded: 2 Dec → 3 Dec)" style lines with real recorded days |
+| Upload streak | ⚠️ 1 day (no history) | ✅ FIXED via seed — **11 days**, equal to the private dashboard |
+| Milestone crossing dates | ⚠️ from 3 Dec only | ✅ FIXED — from recorded history (2026-12-02 recordings onward; earlier crossings still honestly "tracking se pehle" — the private dashboard itself first recorded followers on 2026-12-02) |
+| Content Library size | ❌ 30 uploads | ✅ FIXED via seed — **313 uploads** incl. the 88 undated ones ("date n/a") |
+| Top Charts likes/comments rankings | ❌ honest empty note | ✅ FIXED — real rankings + podium from recorded IG likes/comments; note only when a metric has no data at all |
+| IG account detail uploads | ❌ note only | ✅ FIXED — Top (by likes) + Latest lists from seed |
+| Alerts growth signals | ⚠️ compared last two snapshots (same-day pairs hid growth) | ✅ FIXED — compares newest snapshot vs newest of an earlier day |
+| Growth Planner stats (hour/weekday/format/title/series) | ✅ computed | Now computed over 313 uploads instead of 30 |
+| Poora Dekho / scheduling boxes | ✅ | Today's counts now backed by the full library |
+| `fastestGrowing` list | ❌ | ⛔ NOT portable — it ranks by per-video viewsGain, which the private records themselves store as null; nothing honest to rank by. Covered indirectly by Top Charts |
+| `engagementRate` | ❌ | ⛔ NOT portable — needs per-post likes+comments on both platforms; YouTube's are unpublished (null in the private records too) |
+| IG `following` count | ❌ | ⛔ Not publicly collectable (login wall) → stays "—" |
+| Combined totals / platform totals / audience trend | ✅ in private | ⛔ Deliberately NOT ported — hard rule: per-account numbers only, never combined |
+| Chatbot, Planner chat, plan tasks | ✅ in private | ⛔ Stays out — Rajender's standing order for the public site |
+
+## 2) History seed — `lib/history-seed.json` + `lib/seed.js`
+
+Source: the Space's `getdashboard` action, captured 2026-12-03T15:47:19Z (its own
+`lastUpdatedAt`). Wired into `api/data.js`: after `store.getPayload()`, `mergeSeed()` adds
+seed videos whose id the DB does not have and seed day-entries for IST days the DB history
+does not cover. **Live DB rows always win** (verified: a DB video keeps its fresher view
+count; the DB's own 2026-12-03 snapshots replace the seed's 12-03 entry). Response shape
+unchanged; collector/store contracts untouched.
+
+Coverage (exact):
+- **Videos: 313** — yt_enjoy 120, yt_hindi 86, ig_enjoy 61, ig_hindi 46 (= the private
+  dashboard's `uploadsTracked` total). **225 dated** (2026-11-23T10:09Z → 2026-12-03T15:38Z),
+  **88 undated** (library-only, shown "date n/a").
+- **Metrics:** 206 videos with views, 107 with likes, 107 with comments (every Instagram
+  reel carries recorded likes/comments; IG likes total 1,009 on @enjoy_multi_games — matches
+  the private dashboard exactly).
+- **History: 11 day entries, 2026-11-23 → 2026-12-03** — per-account uploadsCount for every
+  day (47/46/30/23/17/9/12/13/26/1/1 uploads per day); followers + totalViews recorded only
+  for **2026-12-02 and 2026-12-03** (85→115 subs etc.) — that is where the private
+  dashboard's own snapshot history begins (its `trend`/`audienceTrend` confirm). Earlier
+  days' followers stay **null** — not back-filled, not estimated.
+- **Thumbnails:** YouTube derived from the video id (same URL pattern the collector uses);
+  Instagram thumbnails are NOT portable (the private dashboard stores internal blob paths)
+  → the UI shows a platform placeholder tile instead.
+- **What the Space could NOT provide:** publish dates for the 88 undated uploads; followers
+  before 2026-12-02; YouTube per-video likes/comments (never recorded anywhere); Instagram
+  per-Reel views (do not exist publicly); per-video view-gain history (null in its records).
+
+Result targets — all verified in the merged-payload audit: Day-wise navigates the full week+
+with real uploads per day; Hafta shows real this-vs-last-week uploads/views plus recorded
+follower and total-views gains; streak = 11 days (private: 11); milestone dates resolve from
+2026-12-02 recordings.
+
+## 3) Design elevation (structure/labels unchanged)
+
+- **Global:** tabular numerals on every stat; `:focus-visible` rings; press-down feedback on
+  buttons/chips/tiles/nav; animated hero glow; day-bars grow upward; skeleton loader retained;
+  sidebar Refresh now has a **mobile twin button** in the topbar (the sidebar — and its button —
+  is hidden on mobile).
+- **Responsive:** new 1100px tier (slimmer sidebar), **640px tier** (stacked topbar, wrapping
+  progress rows, 2-col KPIs, smaller video rows/podium, full-width search), **420px tier**;
+  all grids use `minmax(min(x,100%),1fr)` so nothing overflows at 320px; wide tables wrapped
+  in `.tscroll` (Day-wise multi-day, Compare, Planner plan); `@media (pointer:coarse)` gives
+  ≥44px tap targets (chips, segment buttons, nav, day bars, inputs); bottom-nav items ≥54px.
+- **Per page:** Home — followers-delta chips, IG tracked likes/comments; Day-wise — real KPI
+  tiles + recorded followers in day tiles; Top Charts — podium/rankings for likes & comments;
+  Account detail — Best today/week, format + series breakdown, followers trend chart, IG lists;
+  Hafta — recorded total-views gain lines; Compare — avg-views, tracked-likes and
+  followers-delta rows; Planner — Series performance block; Alerts — day-over-day growth.
+
+## Round-2 verification
+
+- `scripts/audit-spa.js` (live payload) — **91/91 checks passed, 0 JS errors.**
+- `scripts/audit-spa.js` with `WITH_SEED=1` (live payload + `lib/seed.js` merge, the exact
+  code path `/api/data` runs) — **101/101 checks passed, 0 JS errors**, including: streak ≥ 11,
+  IG tracked-likes total on the card, +30 delta chip, a past day (5 days back) rendering its
+  real uploads and recorded likes, likes podium/ranking from real IG data, Hafta deltas +
+  +30 subscribers + total-views gain, IG detail listing real uploads, library = 313-video
+  payload behaviour (200-row cap), CSS round-2 checks (640px tier, ≥44px targets,
+  tabular-nums, focus ring, .tscroll, mobile refresh button).
+  Note: seed assertions are date-sensitive — they hold while "today" is within a few days of
+  the 2026-12-03 capture; the merge itself is permanent.
+- `scripts/test-store.js` — **PASSED** (its /api/data assertion updated to the merge contract:
+  1 stub DB video + 313 seed videos = 314, DB row keeps its own values, ≥11 history days).
+- `scripts/test-spa.js` (collector-driven smoke) — **PASSED** (all pages render).
+- `node --check` — clean on all JS. Secret scan — clean (only a localhost dummy URL in the
+  store test and placeholders in `.env.example`; the seed contains public video data only —
+  zero internal blob URLs).
+- Files changed in Round 2: `lib/history-seed.json` (new), `lib/seed.js` (new),
+  `api/data.js` (merge call), `public/app.js`, `public/style.css`, `public/index.html`
+  (mobile refresh button), `scripts/audit-spa.js`, `scripts/test-store.js`, `README.md`,
+  `AUDIT.md`. Collector and store contracts unchanged. No push, no deploy (parent's step).

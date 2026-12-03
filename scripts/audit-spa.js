@@ -7,6 +7,13 @@
  * Usage:
  *   PAYLOAD_FILE=/path/to/payload.json node scripts/audit-spa.js
  *   node scripts/audit-spa.js            (fetches the live /api/data)
+ *   WITH_SEED=1 node scripts/audit-spa.js
+ *       — merges lib/history-seed.json into the payload via lib/seed.js
+ *         (the same merge /api/data performs) and adds the Round-2
+ *         past-week assertions: past days render uploads, Hafta deltas and
+ *         follower gains are real, streak >= the private dashboard's 11.
+ *         Seed assertions are date-sensitive: they hold while "today" is
+ *         within a few days of the seed window (captured 2026-12-03).
  */
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +33,21 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   let payload;
   if (process.env.PAYLOAD_FILE) { payload = JSON.parse(fs.readFileSync(process.env.PAYLOAD_FILE, 'utf8')); console.log('payload: fixture ' + process.env.PAYLOAD_FILE); }
   else { payload = await fetchJson(LIVE); console.log('payload: live fetch ' + LIVE); }
+  const WITH_SEED = !!process.env.WITH_SEED;
+  if (WITH_SEED) {
+    payload = require('../lib/seed').mergeSeed(payload);
+    console.log('payload: history seed merged (lib/seed.js) — videos:', payload.videos.length, '| history:', payload.history.length);
+  }
   console.log('payload collectedAt:', payload.collectedAt, '| accounts:', Object.keys(payload.accounts || {}).length, '| videos:', (payload.videos || []).length, '| history:', (payload.history || []).length);
+  const fmtIN = (n) => (typeof n === 'number' ? n.toLocaleString('en-IN') : '—');
+  const dayKeyOf = (iso) => (iso ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso)) : null);
+  const streakOf = (vids) => {
+    const days = new Set(vids.map((v) => dayKeyOf(v.publishedAt)).filter(Boolean));
+    let s = 0;
+    for (let i = 0; i < 366; i++) { if (days.has(istDay(i))) s++; else if (i === 0) continue; else break; }
+    return s;
+  };
+  const expectedStreak = streakOf(payload.videos || []);
 
   const pubDir = path.join(__dirname, '..', 'public');
   const html = fs.readFileSync(path.join(pubDir, 'index.html'), 'utf8');
@@ -72,6 +93,10 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   check('page title = Home', doc.querySelector('#pageTitle').textContent === 'Home');
   check('updated stamp filled + LIVE pulse', (doc.querySelector('#updatedStamp').innerHTML || '').includes('Last updated'));
   check('CSS: mobile breakpoint + 4-tab bottom nav + light theme', /@media \(max-width:900px\)/.test(css) && /data-theme="light"/.test(css));
+  check('CSS round-2: 640px tier + coarse-pointer tap targets >=44px + tabular numbers + focus ring + scrollable tables',
+    /@media \(max-width:640px\)/.test(css) && /pointer:coarse/.test(css) && /min-height:44px/.test(css) &&
+    /font-variant-numeric:tabular-nums/.test(css) && /:focus-visible/.test(css) && /\.tscroll/.test(css));
+  check('mobile refresh button exists (sidebar hidden on mobile)', !!doc.querySelector('#refreshBtnM'));
 
   /* ---------- home ---------- */
   currentPage = 'home';
@@ -82,8 +107,16 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   check('hero full date with weekday', /(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/.test(v));
   check('"Aaj ka progress" card with per-account rows', v.includes('Aaj ka progress') && (v.match(/prog-row/g) || []).length === 4);
   check('4 account cards', (v.match(/acct-head/g) || []).length === 4);
-  check('big subscribers number animated to 115', v.includes('115'));
-  check('Enjoy total views 59,360', v.includes('59,360'));
+  check('big subscribers number animated to ' + payload.accounts.yt_enjoy.followers, v.includes(String(payload.accounts.yt_enjoy.followers)));
+  check('Enjoy total views ' + fmtIN(payload.accounts.yt_enjoy.totalViews), v.includes(fmtIN(payload.accounts.yt_enjoy.totalViews)));
+  check('streak on home = computed ' + expectedStreak + ' days', v.includes('Streak: ' + expectedStreak + ' day'), 'expected streak ' + expectedStreak);
+  if (WITH_SEED) {
+    check('SEED: streak >= private dashboard (11 days)', expectedStreak >= 11, 'streak=' + expectedStreak);
+    const igLikes = (payload.videos || []).filter((x) => x.accountKey === 'ig_enjoy' && typeof x.likes === 'number').reduce((s, x) => s + x.likes, 0);
+    check('SEED: IG card shows tracked likes total ' + fmtIN(igLikes), v.includes('Likes (tracked uploads)') && v.includes(fmtIN(igLikes)));
+    check('SEED: followers delta chip (+30 Enjoy YT, recorded)', v.includes('+30') && v.includes('pichle record se'));
+    check('SEED: library-size payload (>=300 videos)', (payload.videos || []).length >= 300, 'videos=' + (payload.videos || []).length);
+  }
   check('milestone bar on card', v.includes('Next milestone'));
   check('Top upload on card', v.includes('Top upload'));
   check('avg views line on card', v.includes('Avg views / upload'));
@@ -102,6 +135,8 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   await sleep(600);
   v = viewHtml();
   check('account detail opens (Top + Latest)', v.includes('Top uploads') && v.includes('Latest uploads'));
+  check('detail: Best today/week + format + series breakdown', v.includes('Best this week') && v.includes('Format breakdown') && v.includes('Series breakdown'));
+  check('detail: followers trend block (recorded)', v.includes('trend (recorded)'));
   check('back button present', !!doc.querySelector('#backBtn'));
   doc.querySelector('#backBtn').click();
   await sleep(400);
@@ -115,6 +150,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   view().querySelector('[data-open="ig_enjoy"]').click();
   await sleep(400);
   check('IG detail opens with honest note', viewHtml().includes('About this data'));
+  if (WITH_SEED) check('SEED: IG detail lists real uploads (Top by likes)', viewHtml().includes('Top uploads') && rows(viewHtml()) >= 5, 'rows=' + rows(viewHtml()));
 
   /* ---------- daywise ---------- */
   await goto('daywise');
@@ -134,9 +170,19 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   setVal(doc.querySelector('#dwDate'), istDay(2)); await sleep(300);
   check('date input jumps 2 days back', viewHtml().includes('datenav-day') && !viewHtml().includes('<div class="datenav-day">Aaj</div>'));
   [...view().querySelectorAll('#dwMetric button')].find((b) => b.dataset.m === 'likes').click(); await sleep(300);
-  check('likes metric -> honest no-graph note', viewHtml().includes('public nahi dete'));
+  const likesKnown14 = (payload.videos || []).some((x) => typeof x.likes === 'number' && dayKeyOf(x.publishedAt) >= istDay(13));
+  if (likesKnown14) check('likes metric -> graph draws from recorded IG data', viewHtml().includes('<polyline'));
+  else check('likes metric -> honest no-graph note', viewHtml().includes('recorded data nahi mila'));
   [...view().querySelectorAll('#dwMetric button')].find((b) => b.dataset.m === 'views').click(); await sleep(300);
   check('views metric -> graph back', viewHtml().includes('<polyline'));
+  if (WITH_SEED) {
+    setVal(doc.querySelector('#dwDate'), istDay(5)); await sleep(400);
+    const pastHtml = viewHtml();
+    const pastUploads = (payload.videos || []).filter((x) => dayKeyOf(x.publishedAt) === istDay(5)).length;
+    check('SEED: past day (' + istDay(5) + ') renders its uploads', pastUploads > 0 && rows(pastHtml) >= Math.min(pastUploads, 60), 'expected ' + pastUploads + ' uploads, rows=' + rows(pastHtml));
+    check('SEED: past day summary shows real likes (recorded)', pastHtml.includes('Likes — jahan recorded hai') && !pastHtml.includes('<div class="kpi"><div class="v">—</div><div class="l">Likes'));
+    setVal(doc.querySelector('#dwDate'), istDay(0)); await sleep(300);
+  }
 
   /* ---------- pooradekho ---------- */
   await goto('pooradekho');
@@ -156,7 +202,9 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   check('Series leaderboard', v.includes('Series leaderboard') && v.includes('Skibidi Toilet'));
   [...view().querySelectorAll('.seg button')].find((b) => b.dataset.m === 'likes').click(); await sleep(300);
   v = viewHtml();
-  check('likes tab honest note, no fake ranking', v.includes('do not publish per-video likes') && rows(v) === 0);
+  const anyLikes = (payload.videos || []).some((x) => typeof x.likes === 'number');
+  if (anyLikes) check('likes tab ranks REAL recorded IG likes (podium + rows)', (v.match(/class="pod /g) || []).length === 3 && rows(v) > 0, 'pods=' + (v.match(/class="pod /g) || []).length + ' rows=' + rows(v));
+  else check('likes tab honest note, no fake ranking', v.includes('koi recorded public count nahi') && rows(v) === 0);
   [...view().querySelectorAll('.seg button')].find((b) => b.dataset.m === 'views').click(); await sleep(300);
   setVal(doc.querySelector('#chAccount'), 'yt_hindi'); await sleep(300);
   const chHtml = viewHtml();
@@ -171,6 +219,11 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   check('activity bars (7 days)', (v.match(/actbar/g) || []).length >= 7);
   check('Summary copy button', !!doc.querySelector('#haftaCopy'));
   check('followers weekly gain honest (— or number)', v.includes('Subscribers is hafte') || v.includes('Followers is hafte'));
+  if (WITH_SEED) {
+    check('SEED: hafta last-week uploads are real (deltas exist)', /▲|▼/.test(v), 'no non-zero delta found');
+    check('SEED: hafta shows +30 subscribers gain (85 -> 115 recorded)', v.includes('+30'));
+    check('SEED: hafta shows channel total-views recorded gain', v.includes('Channel total views'));
+  }
 
   /* ---------- goals ---------- */
   await goto('goals');
@@ -188,13 +241,15 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   /* ---------- library ---------- */
   await goto('library');
   v = viewHtml();
-  check('all 30 uploads listed', rows(v) === 30, 'rows=' + rows(v));
+  const totalVids = (payload.videos || []).length;
+  check('library lists uploads (cap 200)', rows(v) === Math.min(200, totalVids), 'rows=' + rows(v) + ' of ' + totalVids);
   check('CSV export button', !!doc.querySelector('#libCsv'));
   const q = doc.querySelector('#libQ');
   q.value = 'Skibidi'; q.dispatchEvent(new window.Event('input', { bubbles: true }));
   await sleep(600);
   const sr = rows(viewHtml());
-  check('search filters rows (debounced, list-only update)', sr > 0 && sr < 30, 'rows=' + sr);
+  const expectedSearch = Math.min(200, (payload.videos || []).filter((x) => x.title.toLowerCase().includes('skibidi')).length);
+  check('search filters rows (debounced, list-only update)', sr === expectedSearch, 'rows=' + sr + ' expected=' + expectedSearch);
   check('search box keeps value', doc.querySelector('#libQ').value === 'Skibidi');
   const q2 = doc.querySelector('#libQ'); q2.value = ''; q2.dispatchEvent(new window.Event('input', { bubbles: true }));
   await sleep(600);
@@ -227,6 +282,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   check('best posting time card', v.includes('Best posting time'));
   check('Trending Now with verdicts', v.includes('Trending Now') && v.includes('Kar sakte ho'));
   check('next video ideas with next episode', v.includes('Next video ideas') && v.includes('Agla:'));
+  check('series performance block', v.includes('Series performance') && v.includes('Skibidi Toilet'));
   check('algorithm + checklist + 7-day plan', v.includes('Algorithm') && v.includes('Pre-upload checklist') && v.includes('7-day plan'));
 
   /* ---------- settings ---------- */

@@ -51,6 +51,14 @@ on any Vercel plan including Hobby.
 
 Tables are created automatically on first use (`CREATE TABLE IF NOT EXISTS`).
 
+**History seed:** the DB only started collecting on 2026-12-03, so
+`lib/history-seed.json` carries the REAL recorded history from Rajender's
+private Muse Accounts Dashboard (313 uploads + per-day aggregates,
+2026-11-23 → 2026-12-03). `lib/seed.js` merges it into every `/api/data`
+response — live DB rows always win; the seed only fills videos/days the DB
+does not have yet. This is what gives Day-wise / Hafta Report / streak /
+milestones their past-week depth from day one.
+
 ## Honest-data rules
 
 - Every number comes from a real public fetch. Unavailable metrics are `null`
