@@ -1,0 +1,1 @@
+{"dependencies":{"mongodb":"^6.12.0"},"description":"Public dynamic dashboard for Rajender Mohan Verma's four social accounts (2 YouTube + 2 Instagram).","engines":{"node":">=18"},"name":"public-dashboard","private":true,"scripts":{"test:collect":"node scripts/test-collect.js"},"type":"commonjs","version":"1.0.0"}

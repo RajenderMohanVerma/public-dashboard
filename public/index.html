@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rajender Mohan Verma — Accounts Dashboard</title>
+<meta name="description" content="Live public dashboard for Enjoy Multi Games and Hindi Studio — YouTube and Instagram, per-account stats, uploads, charts and milestones." />
+<link rel="stylesheet" href="/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>" />
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">RV</div>
+      <div>
+        <div class="brand-name">Accounts<br/>Dashboard</div>
+        <div class="brand-sub">Rajender Mohan Verma</div>
+      </div>
+    </div>
+    <nav id="sideNav"></nav>
+    <div class="side-foot">
+      <div id="updatedStamp" class="stamp">Loading…</div>
+      <button id="refreshBtn" class="btn ghost">↻ Refresh</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div>
+        <h1 id="pageTitle">Home</h1>
+        <div id="pageSub" class="page-sub"></div>
+      </div>
+      <div id="updatedStampTop" class="stamp"></div>
+    </header>
+    <section id="view">
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <p>Loading live data…</p>
+      </div>
+    </section>
+    <footer class="foot-note">
+      All numbers are collected from public YouTube / Instagram pages. Metrics a platform
+      does not publish (e.g. Instagram per-Reel views) are shown as “—”, never estimated.
+      Each account is always shown separately — no combined totals.
+    </footer>
+  </main>
+
+  <nav id="bottomNav"></nav>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
