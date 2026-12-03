@@ -32,7 +32,7 @@ public/            Static SPA (index.html + app.js + style.css, no build step)
 api/data.js        GET  /api/data    -> full payload; refresh-on-visit (see below)
 api/collect.js     GET|POST /api/collect -> run a collection now (ADMIN_KEY optional)
 lib/collector.js   Public data collection (YouTube RSS + /about scrape, best-effort IG)
-lib/store.js       MongoDB layer (Atlas, database "public-dashboard")
+lib/store.js       PostgreSQL layer (Supabase, database "postgres")
 ```
 
 **Refresh-on-visit (no cron needed):** `/api/data` checks the newest snapshot.
@@ -40,13 +40,16 @@ If it is older than **2 hours** (or none exists), it runs a fresh collection
 and awaits it before answering — so visitors always get data at most ~2h old,
 on any Vercel plan including Hobby.
 
-**Data model (MongoDB Atlas, db `public-dashboard`):**
+**Data model (PostgreSQL on Supabase):**
 
-- `snapshots` — **append-only history**: one document per collection run
-  (`{ collectedAt, accounts }`). Powers growth/history views; never overwritten.
-- `videos` — one document per upload, **upserted** by video id, so the
+- `snapshots` — **append-only history**: one row per collection run
+  (`collected_at` + `payload` JSONB holding `{ accounts }`). Powers
+  growth/history views; never overwritten.
+- `videos` — one row per upload, **upserted** by video id, so the
   catalogue accumulates far beyond the 15 items a YouTube RSS feed returns,
   with current view counts and original publish dates.
+
+Tables are created automatically on first use (`CREATE TABLE IF NOT EXISTS`).
 
 ## Honest-data rules
 
@@ -65,7 +68,7 @@ on any Vercel plan including Hobby.
 
 | Name | Required | Purpose |
 |---|---|---|
-| `MONGODB_URI` | ✅ | MongoDB Atlas connection string |
+| `DATABASE_URL` | ✅ | PostgreSQL connection string from this project's own Supabase project (see DEPLOY_RUNBOOK.md) |
 | `ADMIN_KEY` | optional | If set, `/api/collect` requires header `x-admin-key` (or `?key=`) |
 
 ## Local development / tests
@@ -73,7 +76,7 @@ on any Vercel plan including Hobby.
 ```bash
 npm install
 node scripts/test-collect.js   # live collector test against real public sources
-node scripts/test-store.js     # store + API structure test (in-memory fake Mongo)
+node scripts/test-store.js     # store + API structure test (in-memory fake pg)
 node scripts/test-spa.js       # renders all 9 pages in jsdom with real collected data
 ```
 

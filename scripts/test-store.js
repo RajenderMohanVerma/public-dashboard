@@ -1,64 +1,75 @@
 'use strict';
-/* Structure test: stubs the mongodb driver with an in-memory fake, then
+/* Structure test: stubs the `pg` driver with an in-memory fake Pool, then
  * exercises lib/store.js (append history + video upserts + payload) and the
  * /api/data + /api/collect handlers (fresh-snapshot path, ADMIN_KEY gate).
- * No real MongoDB and no network collection are involved. */
+ * No real PostgreSQL and no network collection are involved — this verifies
+ * the store's logic/semantics only, not a live Neon connection. */
 const assert = require('assert');
 const path = require('path');
 
-// ---- in-memory fake driver ----
-const collections = { snapshots: [], videos: new Map() };
-class Cursor {
-  constructor(docs) { this.docs = docs.slice(); }
-  sort(spec) {
-    const [k, dir] = Object.entries(spec)[0];
-    this.docs.sort((a, b) => (new Date(a[k]) - new Date(b[k])) * dir);
-    return this;
-  }
-  limit(n) { this.docs = this.docs.slice(0, n); return this; }
-  project() { return this; }
-  async next() { return this.docs[0] || null; }
-  async toArray() { return this.docs; }
-}
-function matches(doc, filter) {
-  return Object.entries(filter).every(([k, v]) => {
-    if (v && v.$gte) return new Date(doc[k]) >= v.$gte;
-    return doc[k] === v;
-  });
-}
-const fakeDb = {
-  collection(name) {
-    if (name === 'snapshots') {
-      return {
-        find: (f) => new Cursor(collections.snapshots.filter((d) => matches(d, f || {}))),
-        insertOne: async (doc) => { collections.snapshots.push(doc); return { insertedId: 1 }; },
-      };
+// ---- in-memory fake pg ----
+const state = { snapshots: [], videos: new Map() };
+
+class FakePool {
+  on() {}
+  async query(text, params = []) {
+    const sql = text.replace(/\s+/g, ' ').trim();
+    if (/^CREATE (TABLE|INDEX)/i.test(sql)) return { rows: [] };
+    if (/^INSERT INTO snapshots/i.test(sql)) {
+      state.snapshots.push({
+        collected_at: new Date(params[0]),
+        payload: JSON.parse(params[1]),
+      });
+      return { rows: [] };
     }
-    return {
-      find: (f) => new Cursor([...collections.videos.values()].filter((d) => matches(d, f || {}))),
-      bulkWrite: async (ops) => {
-        for (const op of ops) {
-          const id = op.updateOne.filter.id;
-          const prev = collections.videos.get(id) || {};
-          collections.videos.set(id, Object.assign({}, prev, op.updateOne.update.$set,
-            prev.id ? {} : op.updateOne.update.$setOnInsert));
-        }
-        return { ok: 1 };
-      },
-    };
-  },
-};
-class FakeMongoClient {
-  async connect() { return this; }
-  db() { return fakeDb; }
+    if (/^INSERT INTO videos/i.test(sql)) {
+      const [video_id, account, platform, video_ref, title, url, published_at,
+        views, likes, comments, thumbnail, kind, ts] = params;
+      const prev = state.videos.get(video_id);
+      const row = {
+        video_id, account, platform, video_ref, title, url,
+        published_at: published_at ? new Date(published_at) : null,
+        views, likes, comments, thumbnail, kind,
+        first_seen_at: prev ? prev.first_seen_at : ts, // ON CONFLICT keeps it
+        last_seen_at: ts,
+        updated_at: ts,
+      };
+      state.videos.set(video_id, row);
+      return { rows: [] };
+    }
+    if (/^SELECT .* FROM snapshots/i.test(sql) && /ORDER BY collected_at DESC/i.test(sql)) {
+      const sorted = state.snapshots.slice()
+        .sort((a, b) => new Date(b.collected_at) - new Date(a.collected_at));
+      return { rows: sorted.slice(0, 1) };
+    }
+    if (/^SELECT .* FROM snapshots/i.test(sql) && /WHERE collected_at >=/i.test(sql)) {
+      const since = new Date(params[0]);
+      const rows = state.snapshots
+        .filter((s) => new Date(s.collected_at) >= since)
+        .sort((a, b) => new Date(a.collected_at) - new Date(b.collected_at))
+        .slice(0, 500);
+      return { rows };
+    }
+    if (/^SELECT .* FROM videos/i.test(sql)) {
+      const rows = [...state.videos.values()].sort((a, b) => {
+        if (!a.published_at && !b.published_at) return 0;
+        if (!a.published_at) return 1; // NULLS LAST
+        if (!b.published_at) return -1;
+        return new Date(b.published_at) - new Date(a.published_at);
+      }).slice(0, 2000);
+      return { rows };
+    }
+    throw new Error('FakePool: unhandled SQL: ' + sql.slice(0, 80));
+  }
 }
-const mongoPath = require.resolve('mongodb', { paths: [path.join(__dirname, '..')] });
-require.cache[mongoPath] = {
-  id: mongoPath, filename: mongoPath, loaded: true,
-  exports: { MongoClient: FakeMongoClient },
+
+const pgPath = require.resolve('pg', { paths: [path.join(__dirname, '..')] });
+require.cache[pgPath] = {
+  id: pgPath, filename: pgPath, loaded: true,
+  exports: { Pool: FakePool },
 };
 
-process.env.MONGODB_URI = 'mongodb://fake.invalid/test';
+process.env.DATABASE_URL = 'postgres://fake.invalid/test';
 
 (async () => {
   const store = require('../lib/store');
@@ -76,15 +87,19 @@ process.env.MONGODB_URI = 'mongodb://fake.invalid/test';
   snap2.videos[0].views = 42;
   await store.saveSnapshot(snap2);
 
-  assert.strictEqual(collections.snapshots.length, 2, 'history must APPEND (2 snapshots)');
-  assert.strictEqual(collections.videos.size, 1, 'video upsert must not duplicate');
-  assert.strictEqual(collections.videos.get('youtube:aaa').views, 42, 'views must update');
+  assert.strictEqual(state.snapshots.length, 2, 'history must APPEND (2 snapshots)');
+  assert.strictEqual(state.videos.size, 1, 'video upsert must not duplicate');
+  assert.strictEqual(state.videos.get('youtube:aaa').views, 42, 'views must update');
 
   const payload = await store.getPayload();
   assert.strictEqual(payload.videos.length, 1);
+  assert.strictEqual(payload.videos[0].id, 'youtube:aaa');
+  assert.strictEqual(payload.videos[0].views, 42);
+  assert.strictEqual(payload.videos[0].accountKey, 'yt_enjoy');
+  assert.strictEqual(payload.videos[0].link, 'https://x');
   assert.strictEqual(payload.history.length, 2);
   assert.strictEqual(payload.accounts.yt_enjoy.followers, 100);
-  console.log('store.js: append-history + video-upsert + payload  OK');
+  console.log('store.js (pg): append-history + video-upsert + payload  OK');
 
   // /api/data with a fresh snapshot -> no collection, returns payload
   const dataHandler = require('../api/data');

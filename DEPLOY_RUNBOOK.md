@@ -4,7 +4,7 @@
 ## What exists
 - Complete app in `~/workspace/public-dashboard/` (static SPA + 2 Vercel serverless functions + collector/store libs).
 - Verified locally: live collector returns real data for both YouTube channels; store/API structure tests pass; all 9 SPA pages render in a jsdom smoke test with real collected data.
-- The ONLY runtime dependency is the `mongodb` driver (in package.json). No build step.
+- The ONLY runtime dependency is the `pg` driver (in package.json). No build step.
 
 ## Step 1 — Create the GitHub repo and push
 1. Create a NEW GitHub repo for this project (suggested name: `public-dashboard`). Do NOT reuse the OIBSIP repo.
@@ -18,16 +18,32 @@
 3. Framework Preset: **Other**. No build command, no output-directory override (defaults are correct: `public/` is served statically, `api/*.js` become functions automatically).
 4. Before deploying, add the environment variable (Step 3), then Deploy.
 
-## Step 3 — The one env var
-In Vercel → Project → Settings → Environment Variables (Production):
+## Step 3 — Create the Supabase project + the one env var
+Storage is PostgreSQL on **Supabase**, in a brand-new free project created for
+THIS dashboard only. ⚠️ Do NOT reuse any other project's database — projects
+stay separate. (Rajender's decision, 2026-12-03: Supabase, not Neon/MongoDB.)
+
+1. Go to https://supabase.com → **New project**:
+   - Name: `public-dashboard`
+   - Region: the closest available (South Asia / Mumbai if offered, else Singapore).
+   - Database password: **Rajender sets this himself** in the browser — never invent, read, or store it.
+2. In the new project: **Project Settings → Database → Connection string** →
+   copy the **Session pooler** string (port 6543 — the right one for Vercel
+   serverless; it looks like
+   `postgres://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres`).
+   If the string shows a `[YOUR-PASSWORD]` placeholder, Rajender replaces it
+   with the password he set in step 1.
+3. In Vercel → Project → Settings → Environment Variables (Production), add:
 
 | Name | Value |
 |---|---|
-| `MONGODB_URI` | The Atlas connection string for the existing Cluster0 — same style as the pizza project, but it can point at the same cluster: the app uses database **`public-dashboard`** (created automatically on first write; the DB name is fixed in code, not in the URI). |
+| `DATABASE_URL` | The Supabase Session-pooler connection string from step 2. The env key MUST be named exactly `DATABASE_URL`. |
+
+No table setup is needed — the app creates the `snapshots` and `videos`
+tables automatically on first use. Supabase needs no IP allowlist changes
+(password-authenticated, reachable from Vercel by default).
 
 Optional: also set `ADMIN_KEY` to any secret string to protect `/api/collect` from abuse (callers then need header `x-admin-key: <value>`). Not required — collection only reads public data.
-
-Atlas side: the cluster's Network Access must allow Vercel's egress — the existing cluster already has `0.0.0.0/0` Active (set during the pizza deployment), so nothing to change. If a NEW cluster is ever used, add `0.0.0.0/0` there too.
 
 ## Step 4 — Post-deploy verification checks
 Run these in order; all must pass before telling the user it's live:
@@ -36,7 +52,7 @@ Run these in order; all must pass before telling the user it's live:
 3. "Last updated" stamp shows the current time (first visit triggers the first collection — allow ~10–20 s on a cold start).
 4. Open `<site>/api/data` directly → JSON with `collectedAt`, 4 keys under `accounts`, and a non-empty `videos` array (30 videos on first run: 15 per YouTube channel from RSS).
 5. Click through all 9 pages (Home, YouTube, Instagram, Day-wise, Top Charts, Hafta Report, Goals, Library, Compare) — each renders content, charts draw, no blank pages.
-6. Check MongoDB Atlas → database `public-dashboard` → collections `snapshots` (1 doc) and `videos` (~30 docs) exist.
+6. Check the Supabase console → project `public-dashboard` → SQL Editor: `SELECT count(*) FROM snapshots;` (≥ 1) and `SELECT count(*) FROM videos;` (~30 rows) confirm writes landed.
 7. Revisit the site after a minute → "Last updated" unchanged (data < 2h old, no re-collection). Data older than 2h refreshes automatically on the next visit.
 8. (Optional) Trigger a manual collection: `GET <site>/api/collect` (with `x-admin-key` header if ADMIN_KEY was set) → returns per-account summary JSON.
 
