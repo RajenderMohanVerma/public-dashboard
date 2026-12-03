@@ -18,29 +18,28 @@
 3. Framework Preset: **Other**. No build command, no output-directory override (defaults are correct: `public/` is served statically, `api/*.js` become functions automatically).
 4. Before deploying, add the environment variable (Step 3), then Deploy.
 
-## Step 3 — Create the Supabase project + the one env var
-Storage is PostgreSQL on **Supabase**, in a brand-new free project created for
-THIS dashboard only. ⚠️ Do NOT reuse any other project's database — projects
-stay separate. (Rajender's decision, 2026-12-03: Supabase, not Neon/MongoDB.)
+## Step 3 — Create the Neon project + the one env var
+Storage is PostgreSQL on **Neon**, in a brand-new free project created for
+THIS dashboard only. ⚠️ Do NOT reuse the ClassNext Neon database — projects
+stay separate. (Rajender's decision, 2026-12-03: Neon — Supabase was tried
+first but its free plan already holds his 2 projects.)
 
-1. Go to https://supabase.com → **New project**:
+1. Go to https://console.neon.tech → **New Project**:
    - Name: `public-dashboard`
-   - Region: the closest available (South Asia / Mumbai if offered, else Singapore).
-   - Database password: **Rajender sets this himself** in the browser — never invent, read, or store it.
-2. In the new project: **Project Settings → Database → Connection string** →
-   copy the **Session pooler** string (port 6543 — the right one for Vercel
-   serverless; it looks like
-   `postgres://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres`).
-   If the string shows a `[YOUR-PASSWORD]` placeholder, Rajender replaces it
-   with the password he set in step 1.
+   - PostgreSQL version / region: defaults are fine (closest region if offered).
+2. In the new project's **Connection Details**, copy the **pooled**
+   connection string (it looks like
+   `postgres://<user>:<password>@<host>-pooler.<region>.aws.neon.tech/<db>?sslmode=require`).
+   Keep the `?sslmode=require` at the end — the app connects over SSL.
+   Rajender copies/pastes this himself; never read or report it.
 3. In Vercel → Project → Settings → Environment Variables (Production), add:
 
 | Name | Value |
 |---|---|
-| `DATABASE_URL` | The Supabase Session-pooler connection string from step 2. The env key MUST be named exactly `DATABASE_URL`. |
+| `DATABASE_URL` | The Neon pooled connection string from step 2. The env key MUST be named exactly `DATABASE_URL`. |
 
 No table setup is needed — the app creates the `snapshots` and `videos`
-tables automatically on first use. Supabase needs no IP allowlist changes
+tables automatically on first use. Neon needs no IP allowlist changes
 (password-authenticated, reachable from Vercel by default).
 
 Optional: also set `ADMIN_KEY` to any secret string to protect `/api/collect` from abuse (callers then need header `x-admin-key: <value>`). Not required — collection only reads public data.
@@ -52,7 +51,7 @@ Run these in order; all must pass before telling the user it's live:
 3. "Last updated" stamp shows the current time (first visit triggers the first collection — allow ~10–20 s on a cold start).
 4. Open `<site>/api/data` directly → JSON with `collectedAt`, 4 keys under `accounts`, and a non-empty `videos` array (30 videos on first run: 15 per YouTube channel from RSS).
 5. Click through all 9 pages (Home, YouTube, Instagram, Day-wise, Top Charts, Hafta Report, Goals, Library, Compare) — each renders content, charts draw, no blank pages.
-6. Check the Supabase console → project `public-dashboard` → SQL Editor: `SELECT count(*) FROM snapshots;` (≥ 1) and `SELECT count(*) FROM videos;` (~30 rows) confirm writes landed.
+6. Check the Neon console → project `public-dashboard` → SQL Editor: `SELECT count(*) FROM snapshots;` (≥ 1) and `SELECT count(*) FROM videos;` (~30 rows) confirm writes landed.
 7. Revisit the site after a minute → "Last updated" unchanged (data < 2h old, no re-collection). Data older than 2h refreshes automatically on the next visit.
 8. (Optional) Trigger a manual collection: `GET <site>/api/collect` (with `x-admin-key` header if ADMIN_KEY was set) → returns per-account summary JSON.
 

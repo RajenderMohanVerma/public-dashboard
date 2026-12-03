@@ -32,7 +32,7 @@ public/            Static SPA (index.html + app.js + style.css, no build step)
 api/data.js        GET  /api/data    -> full payload; refresh-on-visit (see below)
 api/collect.js     GET|POST /api/collect -> run a collection now (ADMIN_KEY optional)
 lib/collector.js   Public data collection (YouTube RSS + /about scrape, best-effort IG)
-lib/store.js       PostgreSQL layer (Supabase, database "postgres")
+lib/store.js       PostgreSQL layer (Neon)
 ```
 
 **Refresh-on-visit (no cron needed):** `/api/data` checks the newest snapshot.
@@ -40,7 +40,7 @@ If it is older than **2 hours** (or none exists), it runs a fresh collection
 and awaits it before answering — so visitors always get data at most ~2h old,
 on any Vercel plan including Hobby.
 
-**Data model (PostgreSQL on Supabase):**
+**Data model (PostgreSQL on Neon):**
 
 - `snapshots` — **append-only history**: one row per collection run
   (`collected_at` + `payload` JSONB holding `{ accounts }`). Powers
@@ -68,7 +68,7 @@ Tables are created automatically on first use (`CREATE TABLE IF NOT EXISTS`).
 
 | Name | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | ✅ | PostgreSQL connection string from this project's own Supabase project (see DEPLOY_RUNBOOK.md) |
+| `DATABASE_URL` | ✅ | PostgreSQL connection string from this project's own Neon project (see DEPLOY_RUNBOOK.md) |
 | `ADMIN_KEY` | optional | If set, `/api/collect` requires header `x-admin-key` (or `?key=`) |
 
 ## Local development / tests
