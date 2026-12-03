@@ -1,0 +1,165 @@
+# AUDIT.md — Public Dashboard: audit + same-to-same mirror of the Muse Accounts Dashboard
+
+Site: https://public-dashboard-peach.vercel.app/ · Data: `GET /api/data` (unchanged contract)
+Mirror target: Rajender's private Muse Space **Accounts Dashboard** (slug `accounts-dashboard`),
+inspected via `artifact.list_actions` + `getdashboard` on 2026-12-03.
+
+---
+
+## Phase 1 — Audit of the previous public build (before the mirror)
+
+Method: real live payload from `/api/data` saved as a fixture; the SPA was run in jsdom against
+it (`scripts/audit-spa.js`, first version) — every page rendered, controls exercised, JS errors captured.
+
+**Result: 54/54 checks passed, 0 JS errors.** Nothing was functionally broken:
+
+| Page | Status | Notes |
+|---|---|---|
+| Home | works | Per-account cards + new uploads; but structure did NOT match the Space (no nav tiles, no "aaj ka haal" hero, no Aaj ka progress, no expandable Top-3) |
+| YouTube / Instagram | works | Detail inline; the Space instead uses per-account pages behind buttons |
+| Day-wise | works, weak | Only prev/next + 14-day chart; Space has Date Navigator, day bars/chips, Din ka summary, 5 metric toggles, type filter/sort, multi-day + CSV — all missing |
+| Top Charts | works, weak | Ranked list only; Space has top-3 podium, Records, series leaderboard |
+| Hafta Report | works | Bars + deltas; missing activity bars, streak header, Summary-copy |
+| Goals | works | Ladders; missing real crossing dates, badges, custom goals |
+| Library | works, weak | Search re-rendered the whole page per keystroke (focus juggling); no CSV |
+| Compare | works | — |
+| Missing entirely | — | **Poora Dekho, Alerts, Growth Planner, Settings (theme)** pages did not exist; bottom nav had 9 items instead of the Space's tab bar |
+
+Design weaknesses: static numbers (no counters), no page transitions, no skeleton loader,
+milestone bars static, no light theme.
+
+## Direction change (Rajender, 2026-12-03)
+
+The creative-freedom redesign was **superseded**: the site must be a faithful **same-to-same
+(approx)** replica of the Muse Accounts Dashboard Space — same pages, order, sections, cards,
+labels and layout. Final refinements: **Chatbot is removed entirely** (no page, no nav entry —
+it lives only in Rajender's private Muse app), and the **bottom nav is 4 tabs:
+Home / YouTube / Instagram / Day-wise**. Desktop sidebar carries all data pages, no Chatbot.
+
+---
+
+## Phase 2 — Mirror checklist (Space section → replicated?)
+
+### Shell
+| Space | Replicated | Notes |
+|---|---|---|
+| Desktop left sidebar with all pages | ✅ yes | 13 pages, same set minus Chatbot |
+| Bottom 5-tab nav (Home/YouTube/Instagram/Chatbot/Day-wise) | ✅ yes, adapted | 4 tabs — Chatbot removed on Rajender's order |
+| Chatbot page | ❌ no — deliberately | Removed entirely per Rajender's final instruction; the word appears nowhere in the app |
+| Settings: Dark default + Light/System, remembered | ✅ yes | `localStorage 'pd-theme'`, applied pre-paint; Light theme fully styled |
+
+### Home
+| Space section | Replicated | Notes |
+|---|---|---|
+| Navigation tiles on top | ✅ yes | 12 tiles, one per page |
+| Hero "Dashboard — aaj ka haal", full date + weekday, LIVE badge | ✅ yes | Pulsing LIVE dot; per-account stat tiles (never combined) |
+| "Aaj ka progress" card | ✅ yes, adapted | Space's % comes from private plan-tasks; public version shows each account's today-uploads vs its own previous-7-day average %, labelled honestly |
+| Streak line | ✅ yes | In the progress card |
+| 4 per-account cards: avatar, name, platform+handle, big subs/followers, views/likes/comments/uploads, milestone bar, Top upload, avg line, expandable Top-3 | ✅ yes | Likes/Comments totals show "—" (platforms don't publish them); avg = tracked uploads; Top-3 expands in place |
+| "Naye uploads — chaaron accounts, ek saath" box | ✅ yes | Exact label; every row carries its own account |
+
+### YouTube / Instagram pages
+| Space section | Replicated | Notes |
+|---|---|---|
+| Both channels/accounts with per-account pages behind buttons | ✅ yes | "Poora detail dekho →" opens the account detail (Top uploads + Latest uploads for YT; honest data note for IG), back button returns |
+| IG honest unavailable state | ✅ yes | "—" + stale pill + explainer, as in the Space |
+
+### Day-wise
+| Space section | Replicated | Notes |
+|---|---|---|
+| Date Navigator (Pichla/Agla din, big day + weekday + uploads count) | ✅ yes | Plus last-7-days tappable bars, date input, day chips (Aaj/Kal/…) |
+| Din ka summary (4 stat tiles, Din ka best upload, per-account tiles) | ✅ yes | Likes/Comments tiles honestly "—" (not published per-day) |
+| Din ka graph (zigzag; Views/Likes/Comments/Uploads/Score toggles) | ✅ yes, adapted | Views/Uploads draw 4 per-account lines; Likes/Comments/Score show an honest "public nahi dete" note instead of a fake line |
+| Is din ke uploads (cards, type filter, sort) | ✅ yes | + CSV export button |
+| Multi-day section (From–To + presets, multi-day graph, day-summary table) | ✅ yes | Table is per-account columns only (no combined totals); Summary CSV export added |
+
+### Poora Dekho
+| Space section | Replicated | Notes |
+|---|---|---|
+| "Abhi latest" (running work / next scheduled / today's pipeline status) | ✅ yes, adapted | Public site has no live worker feed: shows the latest real upload + an honest note that live work runs in the private dashboard |
+| Scheduling boxes (Skibidi, OddBloxx, Main Tenu, GTA) with daily times + today's status + real progress | ✅ yes | Times mirrored (e.g. Main Tenu 11:00 AM + 4:00 PM; GTA 8:33 PM); progress = today's real uploads vs the pipeline's daily target, per account; OddBloxx honestly shows channel totals (its titles can't be series-split reliably) |
+
+### Top Charts
+| Space section | Replicated | Notes |
+|---|---|---|
+| Views/Likes/Comments tabs | ✅ yes | Likes/Comments → honest no-data note (no public per-video counts) |
+| Top-3 podium | ✅ yes | Animated medals, account-labelled |
+| Records | ✅ yes | Most-viewed upload, busiest day, streak — all from real data |
+| Series leaderboard | ✅ yes | Series derived from titles (Skibidi Toilet, Main Tenu…, avg views) |
+
+### Hafta Report
+| Space section | Replicated | Notes |
+|---|---|---|
+| This week vs last week per account (bars + deltas) | ✅ yes | Uploads + views-on-uploads |
+| Upload streak + activity bars | ✅ yes | 7-day activity bars in the header card |
+| "Summary copy karo" | ✅ yes | Clipboard copy of the per-account summary |
+| Weekly followers/views gains | ⚠️ partial | Followers gain shown only when snapshot history covers the week; otherwise "— (snapshot history abhi chhoti hai)" — never estimated |
+
+### Goals & Milestones
+| Space section | Replicated | Notes |
+|---|---|---|
+| Per-account milestone ladder with real dates | ✅ yes | Dates from this dashboard's snapshot history; pre-tracking crossings labelled "tracking se pehle" |
+| Custom goal setting + progress + ETA ("andaz") | ✅ yes | Stored per-visitor in localStorage; ETA from snapshot growth rate, labelled andaz |
+| Achievement badges | ✅ yes | One badge per crossed milestone |
+
+### Content Library
+| Space section | Replicated | Notes |
+|---|---|---|
+| All uploads, search / filter / sort | ✅ yes | Search now updates only the results list (debounced) — focus is never lost |
+| CSV export | ✅ yes | Exports the current filtered list |
+
+### Compare
+| Space section | Replicated | Notes |
+|---|---|---|
+| Any two accounts head-to-head | ✅ yes | Same metric rows; winner cell highlighted; "—" where unpublished |
+
+### Alerts
+| Space section | Replicated | Notes |
+|---|---|---|
+| Real-change signals + LIVE badge | ✅ yes | New uploads (24h), follower deltas between snapshots, milestone proximity, streak, IG data-stale warnings |
+| Category toggles | ✅ yes | Sab / Uploads / Growth / Milestones / Data |
+
+### Growth Planner (data-driven parts)
+| Space section | Replicated | Notes |
+|---|---|---|
+| Own-uploads analysis (hour buckets "Subah/Dopahar/Shaam/Raat", weekday, format, series, title stats) | ✅ yes | Computed from the public payload's real publish times + views; Space bucket labels mirrored exactly |
+| Best posting times | ✅ yes | Derived from his own data (labelled as such) |
+| "Trending Now" with kar-sakta-hun verdicts | ✅ yes, adapted | No live trend feed exists on a public page — verdicts are computed from his own series performance and labelled "apne data ke hisaab se" |
+| Next-video ideas | ✅ yes | Next episode/part numbers per running series |
+| Algorithm explainer, 7-day plan, checklist | ✅ yes | Static sections mirroring the Space's content |
+
+---
+
+## Final verification (after the mirror build)
+
+- `scripts/audit-spa.js` — **85/85 checks passed, 0 JS errors**, run twice: against the saved
+  live fixture and against a fresh live fetch of `/api/data`. Every page renders real content;
+  all interactions exercised (Top-3 expand, account-detail open/back, date navigation by buttons,
+  bars, chips and date input, metric toggles, podium + tab/filter behaviour, custom-goal set +
+  persistence, library search/filter/sort, compare selectors, alert category filter, theme
+  Dark→Light→Dark with persistence).
+- `scripts/test-spa.js` (original smoke test) — **PASSED** (one assertion updated to the mirrored
+  Space label "Naye uploads").
+- `scripts/test-store.js` — **PASSED** (storage layer untouched).
+- `node --check` — clean on all JS (public/, api/, lib/, scripts/).
+- Secret scan — clean.
+- `api/`, `lib/`, `package.json`, `vercel.json` — **not modified**.
+
+## Honest limitations (unchanged by design)
+
+- Instagram profile counts are login-walled for anonymous collection → IG cards show "—"/stale.
+- YouTube per-video likes/comments are not in the public feed → Likes/Comments rankings, totals
+  and per-day values stay "—" with an explanation, never invented.
+- Snapshot history starts 2026-12-03 → weekly follower gains and milestone dates firm up as
+  history grows.
+- No combined totals anywhere: every number belongs to one named account; ranked/activity
+  lists label each row with its own account.
+
+## Files changed in this pass
+
+- `public/index.html` — theme pre-paint script, skeleton loader markup
+- `public/app.js` — full mirror rewrite (13 pages)
+- `public/style.css` — mirror layout + tasteful animation + Light theme
+- `scripts/audit-spa.js` — new full audit (85 checks)
+- `scripts/test-spa.js` — one label assertion updated to the mirrored label
+- `AUDIT.md` — this file

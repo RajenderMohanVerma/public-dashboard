@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Rajender Mohan Verma — Accounts Dashboard</title>
 <meta name="description" content="Live public dashboard for Enjoy Multi Games and Hindi Studio — YouTube and Instagram, per-account stats, uploads, charts and milestones." />
+<script>
+  /* Apply the saved theme before first paint (Settings page: Dark default / Light / System). */
+  try {
+    var m = localStorage.getItem('pd-theme') || 'dark';
+    if (m === 'system') m = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', m);
+  } catch (e) { /* dark default */ }
+</script>
 <link rel="stylesheet" href="/style.css" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>" />
 </head>
@@ -34,10 +42,15 @@
       <div id="updatedStampTop" class="stamp"></div>
     </header>
     <section id="view">
-      <div class="loading-wrap">
-        <div class="spinner"></div>
-        <p>Loading live data…</p>
+      <div class="skel-wrap" aria-hidden="true">
+        <div class="skel skel-hero"></div>
+        <div class="skel-grid">
+          <div class="skel skel-card"></div><div class="skel skel-card"></div>
+          <div class="skel skel-card"></div><div class="skel skel-card"></div>
+        </div>
+        <div class="skel skel-wide"></div>
       </div>
+      <p class="loading-note">Loading live data…</p>
     </section>
     <footer class="foot-note">
       All numbers are collected from public YouTube / Instagram pages. Metrics a platform

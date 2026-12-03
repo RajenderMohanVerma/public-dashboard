@@ -28,7 +28,7 @@ const { collect } = require('../lib/collector');
   let v = view();
   assert(v.includes('Enjoy Multi Games') && v.includes('Hindi Studio'), 'home shows both channel names');
   assert(v.includes('113') || v.includes('Subscribers'), 'home shows subscriber stats');
-  assert(v.includes('New uploads'), 'home shows new uploads section');
+  assert(v.includes('Naye uploads'), 'home shows naye uploads section');
   console.log('page home       OK (' + v.length + ' chars)');
 
   for (const p of ['youtube', 'instagram', 'daywise', 'charts', 'hafta', 'goals', 'library', 'compare']) {
