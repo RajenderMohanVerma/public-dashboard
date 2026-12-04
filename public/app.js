@@ -164,7 +164,7 @@ function episodeOf(title) {
  * (case-insensitive) — the same match the upload pipeline's titles guarantee.
  * Part numbers are parsed from the title ("Part N" / "Part - N"); when no
  * part number can be parsed the title is shown without one — never invented. */
-const PANCHAYAT_TOTAL_PARTS = 50;
+const PANCHAYAT_TOTAL_PARTS = 49;
 function isPanchayat(v) { return String(v.title || '').toLowerCase().includes('panchayat'); }
 function panchayatVideos(key) { return (DATA.videos || []).filter((v) => isPanchayat(v) && (!key || v.accountKey === key)); }
 function panchayatPart(title) {

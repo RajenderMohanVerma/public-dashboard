@@ -301,11 +301,11 @@ page inside the same SPA, fed by the existing `/api/data` payload.
   an unparseable title is shown without a part number, never invented.
 - **Home box** (after the four account cards, before "Naye uploads"): series
   name + Season 5 pill, source (Instagram @khush.mod.owner), schedule
-  (roz 2 parts — 8:00 AM + 6:00 PM IST), a "Parts uploaded: X / 50" progress
+  (roz 2 parts — 8:00 AM + 6:00 PM IST), a "Parts uploaded: X / 49" progress
   bar (X = distinct parts seen on any account), per-account uploaded counts,
   today's slot counts (subah window before 12 PM / shaam window from 12 PM)
   + next scheduled slot, and a **"Panchayat page kholo →"** button.
-  With zero uploads it honestly shows 0 / 50 and "Pehla upload aaj hoga".
+  With zero uploads it honestly shows 0 / 49 and "Pehla upload aaj hoga".
 - **Panchayat page** (new SPA page, sidebar item #14; bottom nav stays the
   fixed 4 tabs, like the other non-tab pages): summary card (progress,
   per-account KPI tiles, today's slot status, next slot, latest upload) +
@@ -323,10 +323,10 @@ page inside the same SPA, fed by the existing `/api/data` payload.
 ## Audit changes (`scripts/audit-spa.js`, `scripts/test-spa.js`)
 
 - Sidebar count 13 → 14; new Panchayat checks: Home box presence + button
-  click-through to the page; page title; summary (source, slots, X/50
+  click-through to the page; page title; summary (source, slots, X/49
   progress derived from the payload); 4 KPI tiles; 4 account sections;
   populated path (latest upload, parsed "Part N", IST table, IG honest note)
-  and zero path (0/50, "pehla upload aaj hoga", 4 honest empty states).
+  and zero path (0/49, "pehla upload aaj hoga", 4 honest empty states).
 - `test-spa.js` page list now includes `panchayat`.
 - Two Round-2 seed assertions were made payload-derived: the hard-coded
   "+30 subscribers" expectations described the 3 Dec capture (85 → 115);
@@ -350,3 +350,25 @@ page inside the same SPA, fed by the existing `/api/data` payload.
   `scripts/test-spa.js`.
 - Files changed in this pass: `public/app.js`, `scripts/audit-spa.js`,
   `scripts/test-spa.js`, `AUDIT.md`.
+
+## Correction (2026-12-04, later the same day): total is 49 parts, not 50
+
+The in-scope Panchayat total was initially written as 50. Verified against
+`~/workspace/panchayat-clips/INVENTORY.md`: the source account's 3 Dec items
+included 1 story (not a part), so the real scope is **49 parts** (18 reels on
+2 Dec + 31 reels on 3 Dec). `PANCHAYAT_TOTAL_PARTS` in `public/app.js` is now
+**49** — Home box progress and the Panchayat page summary both read "X / 49"
+from that single constant. The two hard-coded audit assertions
+(`scripts/audit-spa.js`: summary "X / 49" and zero-state "0 / 49") were
+updated to match. Re-verification after the fix:
+
+- `scripts/audit-spa.js` (live payload) — **100/100 checks passed,
+  0 JS errors** (Panchayat zero-state path: 6/6, showing "0 / 49").
+- `scripts/audit-spa.js` with a fixture payload (live payload + 4 injected
+  Panchayat uploads across all four accounts) — **102/102 checks passed,
+  0 JS errors** (Panchayat populated path: 8/8).
+- `scripts/audit-spa.js` with `WITH_SEED=1` — **110/110 checks passed,
+  0 JS errors.**
+- `scripts/test-spa.js` — **PASSED**.
+- Files changed in this correction: `public/app.js`, `scripts/audit-spa.js`,
+  `AUDIT.md`.

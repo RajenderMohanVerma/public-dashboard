@@ -178,7 +178,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   const panPartOf = (t) => { const mm = String(t || '').match(/part\s*[-–—]?\s*(\d+)/i); return mm ? parseInt(mm[1], 10) : null; };
   const panParts = new Set(panVids.map((x) => { const p = panPartOf(x.title); return p != null ? 'p' + p : 't' + x.title; })).size;
   check('page title = Panchayat Web Series', doc.querySelector('#pageTitle').textContent === 'Panchayat Web Series');
-  check('summary: source + daily slots + progress X/50', v.includes('@khush.mod.owner') && v.includes('8:00 AM') && v.includes('6:00 PM') && v.includes('Parts uploaded:') && v.includes(panParts + ' / 50'), 'parts=' + panParts);
+  check('summary: source + daily slots + progress X/49', v.includes('@khush.mod.owner') && v.includes('8:00 AM') && v.includes('6:00 PM') && v.includes('Parts uploaded:') && v.includes(panParts + ' / 49'), 'parts=' + panParts);
   check('per-account KPI tiles (4) + slot status rows', (v.match(/Panchayat uploads/g) || []).length >= 4 && v.includes('Aaj ke slots') && v.includes('Agla scheduled slot'));
   check('4 per-account sections', (v.match(/class="section"/g) || []).length === 4, 'sections=' + (v.match(/class="section"/g) || []).length);
   if (panVids.length) {
@@ -190,7 +190,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
     const igPan = panVids.filter((x) => x.accountKey === 'ig_enjoy' || x.accountKey === 'ig_hindi');
     if (igPan.length) check('IG sections carry honest views note', v.includes('per-Reel views public nahi deta'));
   } else {
-    check('honest zero state: 0 / 50 + pehla upload note', v.includes('0 / 50') && v.includes('pehla upload aaj hoga'));
+    check('honest zero state: 0 / 49 + pehla upload note', v.includes('0 / 49') && v.includes('pehla upload aaj hoga'));
     check('honest empty state in all 4 account sections', (v.match(/Abhi is account par koi Panchayat upload nahi hua/g) || []).length === 4, 'empties=' + (v.match(/Abhi is account par koi Panchayat upload nahi hua/g) || []).length);
   }
 
