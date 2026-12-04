@@ -518,3 +518,12 @@ them), and IG thumbnails (internal blob paths in the private records).
   `vercel.json`, `scripts/audit-spa.js`, `scripts/test-spa.js`,
   `scripts/test-store.js`, `README.md`, `AUDIT.md`.
 
+**Post-deploy outcome (same day):** the Hindi Studio YouTube upload went
+public at 2026-12-04T06:05:16Z while this pass was being verified, and the
+fixed chain picked it up with no manual step — the live `/api/data` then
+showed **Panchayat = exactly 4** (YouTube Enjoy 05:51:07Z, YouTube Hindi
+06:05:16Z, IG Hindi 05:41:57Z, IG Enjoy 05:34:57Z), 22 uploads dated
+2026-12-04 including Main Tenu Part 11 on all four accounts, IG followers
+filled as recorded values (83 / 8, stale-labelled), and the final live
+audit passed **114/114 checks, 0 JS errors**.
+
