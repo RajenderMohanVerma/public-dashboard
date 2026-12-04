@@ -31,7 +31,7 @@ const { collect } = require('../lib/collector');
   assert(v.includes('Naye uploads'), 'home shows naye uploads section');
   console.log('page home       OK (' + v.length + ' chars)');
 
-  for (const p of ['youtube', 'instagram', 'daywise', 'charts', 'hafta', 'goals', 'library', 'compare']) {
+  for (const p of ['youtube', 'instagram', 'panchayat', 'daywise', 'charts', 'hafta', 'goals', 'library', 'compare']) {
     window.location.hash = p;
     window.dispatchEvent(new window.Event('hashchange'));
     await new Promise((r) => setTimeout(r, 60));

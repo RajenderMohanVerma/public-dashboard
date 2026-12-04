@@ -85,7 +85,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   const rows = (h) => (h.match(/vrow/g) || []).length;
 
   /* ---------- shell ---------- */
-  check('sidebar has 13 pages', doc.querySelectorAll('#sideNav .nav-item').length === 13, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
+  check('sidebar has 14 pages', doc.querySelectorAll('#sideNav .nav-item').length === 14, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
   check('bottom nav has exactly 4 tabs', doc.querySelectorAll('#bottomNav .nav-item').length === 4, 'got ' + doc.querySelectorAll('#bottomNav .nav-item').length);
   const bottomLabels = [...doc.querySelectorAll('#bottomNav .nav-item')].map((b) => b.textContent.trim());
   check('bottom tabs = Home/YouTube/Instagram/Day-wise', ['Home', 'YouTube', 'Instagram', 'Day-wise'].every((l) => bottomLabels.some((x) => x.includes(l))), bottomLabels.join('|'));
@@ -114,7 +114,18 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
     check('SEED: streak >= private dashboard (11 days)', expectedStreak >= 11, 'streak=' + expectedStreak);
     const igLikes = (payload.videos || []).filter((x) => x.accountKey === 'ig_enjoy' && typeof x.likes === 'number').reduce((s, x) => s + x.likes, 0);
     check('SEED: IG card shows tracked likes total ' + fmtIN(igLikes), v.includes('Likes (tracked uploads)') && v.includes(fmtIN(igLikes)));
-    check('SEED: followers delta chip (+30 Enjoy YT, recorded)', v.includes('+30') && v.includes('pichle record se'));
+    // Followers delta for yt_enjoy derived from the payload's own recorded
+    // history (newest snapshot vs newest snapshot of an earlier day). The
+    // original hard-coded "+30" described the 3 Dec capture (85 -> 115);
+    // the channel kept growing afterwards, so the expectation is computed.
+    const ytHist = (payload.history || []).filter((h) => h.accounts && h.accounts.yt_enjoy && typeof h.accounts.yt_enjoy.followers === 'number')
+      .slice().sort((a, b) => new Date(a.collectedAt) - new Date(b.collectedAt));
+    let expDelta = null;
+    if (ytHist.length >= 2) {
+      const lastH = ytHist[ytHist.length - 1], lastDay = dayKeyOf(lastH.collectedAt);
+      for (let i = ytHist.length - 2; i >= 0; i--) { if (dayKeyOf(ytHist[i].collectedAt) !== lastDay) { expDelta = lastH.accounts.yt_enjoy.followers - ytHist[i].accounts.yt_enjoy.followers; break; } }
+    }
+    check('SEED: followers delta chip (payload-derived, recorded)', expDelta != null && expDelta !== 0 && v.includes((expDelta > 0 ? '+' : '') + fmtIN(expDelta)) && v.includes('pichle record se'), 'expected delta ' + expDelta);
     check('SEED: library-size payload (>=300 videos)', (payload.videos || []).length >= 300, 'videos=' + (payload.videos || []).length);
   }
   check('milestone bar on card', v.includes('Next milestone'));
@@ -125,6 +136,14 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   check('Top-3 expandable button exists', !!t3);
   if (t3) { t3.click(); await sleep(200); check('Top-3 expands to 3 ranked rows', !doc.querySelector('#top3-yt_enjoy').hidden && rows(doc.querySelector('#top3-yt_enjoy').innerHTML) === 3); }
   check('"Naye uploads — chaaron accounts, ek saath" box', v.includes('Naye uploads — chaaron accounts, ek saath') && rows(v) >= 10);
+  check('Panchayat box on home (series + source + slots + progress)', v.includes('Panchayat Web Series') && v.includes('@khush.mod.owner') && v.includes('Parts uploaded:') && v.includes('8:00 AM') && v.includes('6:00 PM'));
+  const panBtn = view().querySelector('[data-goto="panchayat"]');
+  check('Panchayat box button exists', !!panBtn);
+  if (panBtn) {
+    panBtn.click(); await sleep(300);
+    check('Panchayat button opens the Panchayat page', doc.querySelector('#pageTitle').textContent === 'Panchayat Web Series');
+    await goto('home');
+  }
 
   /* ---------- youtube ---------- */
   await goto('youtube', 1200);
@@ -151,6 +170,29 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   await sleep(400);
   check('IG detail opens with honest note', viewHtml().includes('About this data'));
   if (WITH_SEED) check('SEED: IG detail lists real uploads (Top by likes)', viewHtml().includes('Top uploads') && rows(viewHtml()) >= 5, 'rows=' + rows(viewHtml()));
+
+  /* ---------- panchayat ---------- */
+  await goto('panchayat');
+  v = viewHtml();
+  const panVids = (payload.videos || []).filter((x) => (x.title || '').toLowerCase().includes('panchayat'));
+  const panPartOf = (t) => { const mm = String(t || '').match(/part\s*[-–—]?\s*(\d+)/i); return mm ? parseInt(mm[1], 10) : null; };
+  const panParts = new Set(panVids.map((x) => { const p = panPartOf(x.title); return p != null ? 'p' + p : 't' + x.title; })).size;
+  check('page title = Panchayat Web Series', doc.querySelector('#pageTitle').textContent === 'Panchayat Web Series');
+  check('summary: source + daily slots + progress X/50', v.includes('@khush.mod.owner') && v.includes('8:00 AM') && v.includes('6:00 PM') && v.includes('Parts uploaded:') && v.includes(panParts + ' / 50'), 'parts=' + panParts);
+  check('per-account KPI tiles (4) + slot status rows', (v.match(/Panchayat uploads/g) || []).length >= 4 && v.includes('Aaj ke slots') && v.includes('Agla scheduled slot'));
+  check('4 per-account sections', (v.match(/class="section"/g) || []).length === 4, 'sections=' + (v.match(/class="section"/g) || []).length);
+  if (panVids.length) {
+    check('latest Panchayat upload shown', v.includes('Latest Panchayat upload'));
+    const withPart = panVids.find((x) => panPartOf(x.title) != null);
+    if (withPart) check('parsed part number rendered (Part ' + panPartOf(withPart.title) + ')', v.includes('Part ' + panPartOf(withPart.title)));
+    const ytPan = panVids.filter((x) => x.accountKey === 'yt_enjoy' || x.accountKey === 'yt_hindi');
+    if (ytPan.length) check('account table with IST upload times', v.includes('<table') && v.includes('Uploaded (IST)'));
+    const igPan = panVids.filter((x) => x.accountKey === 'ig_enjoy' || x.accountKey === 'ig_hindi');
+    if (igPan.length) check('IG sections carry honest views note', v.includes('per-Reel views public nahi deta'));
+  } else {
+    check('honest zero state: 0 / 50 + pehla upload note', v.includes('0 / 50') && v.includes('pehla upload aaj hoga'));
+    check('honest empty state in all 4 account sections', (v.match(/Abhi is account par koi Panchayat upload nahi hua/g) || []).length === 4, 'empties=' + (v.match(/Abhi is account par koi Panchayat upload nahi hua/g) || []).length);
+  }
 
   /* ---------- daywise ---------- */
   await goto('daywise');
@@ -189,7 +231,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   v = viewHtml();
   check('"Abhi latest" section with latest upload', v.includes('Abhi latest') && rows(v) >= 1);
   check('honest live-work note', v.includes('private Muse dashboard'));
-  check('4 pipeline boxes', ['Skibidi Toilet', 'OddBloxx', 'Main Tenu Phir Milangi', 'GTA — MasterNGTA'].every((s) => v.includes(s)));
+  check('5 pipeline boxes', ['Skibidi Toilet', 'OddBloxx', 'Main Tenu Phir Milangi', 'GTA — MasterNGTA', 'Panchayat Web Series'].every((s) => v.includes(s)));
   check('schedule times shown (8:33 PM, 11:00 AM)', v.includes('8:33 PM') && v.includes('11:00 AM'));
   check('today status progress rows', (v.match(/prog-row/g) || []).length >= 4);
 
@@ -221,7 +263,13 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   check('followers weekly gain honest (— or number)', v.includes('Subscribers is hafte') || v.includes('Followers is hafte'));
   if (WITH_SEED) {
     check('SEED: hafta last-week uploads are real (deltas exist)', /▲|▼/.test(v), 'no non-zero delta found');
-    check('SEED: hafta shows +30 subscribers gain (85 -> 115 recorded)', v.includes('+30'));
+    // Hafta followers gain for yt_enjoy = last minus first recorded snapshot
+    // inside the last-7-days window, derived from the payload (the original
+    // "+30" was the 3 Dec capture; the channel has grown since).
+    const winH = (payload.history || []).filter((h) => h.accounts && h.accounts.yt_enjoy && typeof h.accounts.yt_enjoy.followers === 'number')
+      .filter((h) => { const dk = dayKeyOf(h.collectedAt); return dk >= istDay(6) && dk <= istDay(0); });
+    const expGain = winH.length >= 2 ? winH[winH.length - 1].accounts.yt_enjoy.followers - winH[0].accounts.yt_enjoy.followers : null;
+    check('SEED: hafta shows recorded subscribers gain (payload-derived)', expGain != null && v.includes((expGain >= 0 ? '+' : '') + fmtIN(expGain)), 'expected gain ' + expGain);
     check('SEED: hafta shows channel total-views recorded gain', v.includes('Channel total views'));
   }
 

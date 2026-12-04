@@ -14,6 +14,7 @@ const PAGES = [
   { id: 'home', label: 'Home', icon: '🏠', title: 'Home', sub: "Aaj ka haal — chaaron accounts, har ek alag" },
   { id: 'youtube', label: 'YouTube', icon: '▶️', title: 'YouTube', sub: 'Dono channels — detail ke liye channel kholo' },
   { id: 'instagram', label: 'Instagram', icon: '📸', title: 'Instagram', sub: 'Dono Instagram accounts — detail ke liye account kholo' },
+  { id: 'panchayat', label: 'Panchayat', icon: '🎬', title: 'Panchayat Web Series', sub: 'Panchayat Season 5 clips — har part, har account, upload time ke saath' },
   { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads aur views — per account' },
   { id: 'pooradekho', label: 'Poora Dekho', icon: '👀', title: 'Poora Dekho', sub: 'Abhi latest + saari pipelines ka schedule aur aaj ka status' },
   { id: 'charts', label: 'Top Charts', icon: '🏆', title: 'Top Charts', sub: 'Best uploads ki ranking — asli public counts se' },
@@ -145,6 +146,7 @@ function milestoneInfo(followers) {
 }
 function seriesOf(title) {
   const t = String(title || '').toLowerCase();
+  if (t.includes('panchayat')) return 'Panchayat';
   if (t.includes('skibidi')) return 'Skibidi Toilet';
   if (t.includes('main tenu')) return 'Main Tenu Phir Milangi';
   if (t.includes('gta')) return 'GTA';
@@ -156,6 +158,42 @@ function seriesOf(title) {
 function episodeOf(title) {
   const m = String(title || '').match(/episode\s*(\d+)/i) || String(title || '').match(/part\s*(\d+)/i);
   return m ? parseInt(m[1], 10) : null;
+}
+/* ---------------- Panchayat Web Series (Season 5 clips pipeline) ----------------
+ * A video counts as Panchayat when its title contains "panchayat"
+ * (case-insensitive) — the same match the upload pipeline's titles guarantee.
+ * Part numbers are parsed from the title ("Part N" / "Part - N"); when no
+ * part number can be parsed the title is shown without one — never invented. */
+const PANCHAYAT_TOTAL_PARTS = 50;
+function isPanchayat(v) { return String(v.title || '').toLowerCase().includes('panchayat'); }
+function panchayatVideos(key) { return (DATA.videos || []).filter((v) => isPanchayat(v) && (!key || v.accountKey === key)); }
+function panchayatPart(title) {
+  const m = String(title || '').match(/part\s*[-–—]?\s*(\d+)/i);
+  return m ? parseInt(m[1], 10) : null;
+}
+function panchayatProgress() {
+  const vids = panchayatVideos();
+  const seen = new Set(vids.map((v) => { const p = panchayatPart(v.title); return p != null ? 'part:' + p : 'title:' + v.title; }));
+  return { uploadedParts: seen.size, total: PANCHAYAT_TOTAL_PARTS, totalUploads: vids.length };
+}
+function fmtTimeIST(iso) {
+  if (!iso) return '';
+  return new Intl.DateTimeFormat('en-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
+}
+function istHour(iso) {
+  return parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)), 10);
+}
+/* Today's two Panchayat slots (8:00 AM / 6:00 PM IST): uploads that landed
+ * in the subah window (before 12 PM) and the shaam window (12 PM onward),
+ * plus the next scheduled slot from the current IST time. Counts only —
+ * a slot with 0 uploads honestly shows 0. */
+function panchayatTodaySlots() {
+  const tv = panchayatVideos().filter((v) => dayKey(v.publishedAt) === todayKey(0));
+  const morning = tv.filter((v) => istHour(v.publishedAt) < 12).length;
+  const evening = tv.filter((v) => istHour(v.publishedAt) >= 12).length;
+  const h = istHour(new Date().toISOString());
+  const next = h < 8 ? 'aaj subah 8:00 AM' : h < 18 ? 'aaj shaam 6:00 PM' : 'kal subah 8:00 AM';
+  return { morning, evening, next, todayCount: tv.length };
 }
 function uploadStreak() {
   const daysWith = new Set((DATA.videos || []).map((v) => dayKey(v.publishedAt)).filter(Boolean));
@@ -344,6 +382,24 @@ function deltaHtml(cur, prev) {
   return '<span class="delta-flat">■ same as last week</span>';
 }
 
+/* Panchayat box on Home — series summary + button to the Panchayat page. */
+function panchayatBox() {
+  const prog = panchayatProgress();
+  const slots = panchayatTodaySlots();
+  const pct = Math.min(100, Math.round((prog.uploadedParts / prog.total) * 100));
+  return `<div class="card reveal" style="margin-top:18px">
+    <div class="hero-top"><h3>🎬 Panchayat Web Series</h3><span class="pill live">Season 5</span></div>
+    <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:4px">Clips ka source: Instagram <b style="color:var(--text)">@khush.mod.owner</b> • Roz 2 parts — subah 8:00 AM + shaam 6:00 PM IST • Chaaron accounts par</p>
+    <div class="mile">
+      <div class="mile-txt"><span>Parts uploaded: <b style="color:var(--text)">${prog.uploadedParts} / ${prog.total}</b></span><span>${prog.uploadedParts ? pct + '% ho gaya' : 'Pehla upload aaj hoga — Part 1'}</span></div>
+      <div class="mile-bar"><div class="mile-fill anim" style="width:${pct}%"></div></div>
+    </div>
+    <p class="note">Per account ab tak: ${ACCOUNT_ORDER.map((k) => `${esc(ACCOUNT_META[k].handle)}: <b style="color:var(--text)">${panchayatVideos(k).length}</b>`).join(' • ')}</p>
+    <p class="note">Aaj ke slots — 8:00 AM par ${slots.morning} uploads • 6:00 PM par ${slots.evening} uploads • Agla slot: ${slots.next}</p>
+    <div style="margin-top:13px"><button class="btn" data-goto="panchayat">Panchayat page kholo →</button></div>
+  </div>`;
+}
+
 /* ---------------- HOME (mirror of the Space Home) ---------------- */
 function renderHome(el) {
   const today = todayKey(0);
@@ -377,11 +433,12 @@ function renderHome(el) {
       </div>
     </div>
     <div class="grid accounts" style="margin-top:18px">${ACCOUNT_ORDER.map(accountCard).join('')}</div>
+    ${panchayatBox()}
     <div class="section">
       <div class="section-head"><h2>🆕 Naye uploads — chaaron accounts, ek saath</h2><span class="hint">Latest first • har upload apne account ke saath labelled</span></div>
       ${newUploads.length ? `<div class="vlist">${newUploads.map((v) => videoRow(v)).join('')}</div>` : '<div class="empty">No uploads tracked yet.</div>'}
     </div>`;
-  $$('.nav-tile', el).forEach((b) => (b.onclick = () => { page = b.dataset.goto; location.hash = page; render(); window.scrollTo({ top: 0 }); }));
+  $$('[data-goto]', el).forEach((b) => (b.onclick = () => { page = b.dataset.goto; location.hash = page; render(); window.scrollTo({ top: 0 }); }));
   wireTop3(el);
   postRender(el);
 }
@@ -615,6 +672,7 @@ const PIPELINES = [
   { name: 'OddBloxx', icon: '🧱', series: null, accounts: ['yt_enjoy', 'yt_hindi'], target: null, when: 'YouTube (dono channels): roz 5 uploads per channel, 7:00 AM – 9:00 PM ke beech slot-wise' },
   { name: 'Main Tenu Phir Milangi', icon: '❤️', series: 'Main Tenu Phir Milangi', accounts: ACCOUNT_ORDER, target: 2, when: 'Chaaron accounts: roz 2 parts — 11:00 AM + 4:00 PM' },
   { name: 'GTA — MasterNGTA', icon: '🚗', series: 'GTA', accounts: ACCOUNT_ORDER, target: 1, when: 'Chaaron accounts: roz 1 video — raat 8:33 PM' },
+  { name: 'Panchayat Web Series', icon: '🎬', series: 'Panchayat', accounts: ACCOUNT_ORDER, target: 2, when: 'Chaaron accounts: roz 2 parts — subah 8:00 AM + shaam 6:00 PM (source: Instagram @khush.mod.owner)' },
 ];
 function renderPooraDekho(el) {
   const today = todayKey(0);
@@ -647,6 +705,59 @@ function renderPooraDekho(el) {
           <div style="margin-top:10px">${statusHtml}</div></div>`;
       }).join('')}
     </div>`;
+  postRender(el);
+}
+
+/* ---------------- PANCHAYAT PAGE ---------------- */
+function renderPanchayat(el) {
+  const prog = panchayatProgress();
+  const slots = panchayatTodaySlots();
+  const pct = Math.min(100, Math.round((prog.uploadedParts / prog.total) * 100));
+  const latest = sortedByDate(panchayatVideos())[0] || null;
+  const sections = ACCOUNT_ORDER.map((key) => {
+    const m = ACCOUNT_META[key];
+    const vids = panchayatVideos(key).slice().sort((a, b) => {
+      const pa = panchayatPart(a.title), pb = panchayatPart(b.title);
+      if (pa != null && pb != null) return pa - pb;
+      if (pa != null) return -1;
+      if (pb != null) return 1;
+      return new Date(a.publishedAt) - new Date(b.publishedAt);
+    });
+    const rowsHtml = vids.map((v) => {
+      const p = panchayatPart(v.title);
+      return `<tr>
+        <td>${p != null ? 'Part ' + p : '—'}</td>
+        <td><a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.title)}</a></td>
+        <td>${v.publishedAt ? prettyDay(dayKey(v.publishedAt)) + ' • ' + fmtTimeIST(v.publishedAt) + ' IST' : '—'}</td>
+        <td>${fmt(v.views)}</td><td>${fmt(v.likes)}</td><td>${fmt(v.comments)}</td>
+      </tr>`;
+    }).join('');
+    return `<div class="section">
+      <div class="section-head"><h2>${m.platform === 'youtube' ? '▶️' : '📸'} ${esc(m.name)} ${esc(m.handle)}</h2><span class="hint">${vids.length} Panchayat uploads</span></div>
+      ${vids.length ? `<div class="card reveal"><div class="tscroll"><table class="cmp">
+        <tr><th>Part</th><th>Title</th><th>Uploaded (IST)</th><th>Views</th><th>Likes</th><th>Comments</th></tr>
+        ${rowsHtml}</table></div>
+        ${m.platform === 'instagram' ? '<p class="note">Instagram per-Reel views public nahi deta — isliye Views “—” hai; likes/comments sirf wahi dikhte hain jo recorded hain.</p>' : ''}
+      </div>` : '<div class="empty">Abhi is account par koi Panchayat upload nahi hua.</div>'}
+    </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="card reveal">
+      <div class="hero-top"><h3>🎬 Panchayat Web Series — Season 5</h3><span class="pill live"><span class="pulse-dot"></span>LIVE</span></div>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:6px">Source: Instagram <b style="color:var(--text)">@khush.mod.owner</b> ke clips — best quality me download, bilkul same length, full SEO ke saath chaaron accounts par post. Roz 2 parts: subah <b style="color:var(--text)">8:00 AM</b> + shaam <b style="color:var(--text)">6:00 PM</b> IST. YouTube par dono channels ki apni “Panchayat Season 5” playlist hai; Instagram par normal posts.</p>
+      <div class="mile">
+        <div class="mile-txt"><span>Parts uploaded: <b style="color:var(--text)">${prog.uploadedParts} / ${prog.total}</b> <span>(kul ${prog.totalUploads} uploads — har account ki ginati neeche alag hai)</span></span><span>${pct}%</span></div>
+        <div class="mile-bar"><div class="mile-fill anim" style="width:${pct}%"></div></div>
+      </div>
+      <div class="kpis" style="margin-top:14px">
+        ${ACCOUNT_ORDER.map((k) => `<div class="kpi"><div class="v">${panchayatVideos(k).length}</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} — Panchayat uploads</div></div>`).join('')}
+      </div>
+      <div class="rec-row" style="margin-top:10px"><span>Aaj ke slots (IST)</span><b>8:00 AM — ${slots.morning} uploads • 6:00 PM — ${slots.evening} uploads</b></div>
+      <div class="rec-row"><span>Agla scheduled slot</span><b>${esc(slots.next)}</b></div>
+      ${latest ? `<h4 class="sub-h" style="margin-top:16px">🆕 Latest Panchayat upload</h4><div class="vlist">${videoRow(latest)}</div>`
+        : '<div class="empty" style="margin-top:14px">Abhi koi Panchayat upload nahi hua — pehla upload aaj hoga (Part 1).</div>'}
+    </div>
+    ${sections}`;
   postRender(el);
 }
 
@@ -1086,6 +1197,7 @@ const RENDERERS = {
   home: renderHome,
   youtube: (el) => platformPage(el, 'youtube'),
   instagram: (el) => platformPage(el, 'instagram'),
+  panchayat: renderPanchayat,
   daywise: renderDaywise,
   pooradekho: renderPooraDekho,
   charts: renderCharts,

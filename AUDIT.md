@@ -286,3 +286,67 @@ follower and total-views gains; streak = 11 days (private: 11); milestone dates 
   `api/data.js` (merge call), `public/app.js`, `public/style.css`, `public/index.html`
   (mobile refresh button), `scripts/audit-spa.js`, `scripts/test-store.js`, `README.md`,
   `AUDIT.md`. Collector and store contracts unchanged. No push, no deploy (parent's step).
+
+# Panchayat Web Series section (2026-12-04)
+
+Rajender's ask: NO separate dashboard — the existing public dashboard gets a
+"Panchayat Web Series" box on Home (with a button) and a dedicated Panchayat
+page inside the same SPA, fed by the existing `/api/data` payload.
+
+## What was added (all in `public/app.js`)
+
+- **Match rule:** a video counts as Panchayat when its title contains
+  "panchayat" (case-insensitive) — the same rule the upload pipeline's titles
+  guarantee. Part numbers are parsed from the title ("Part N" / "Part - N");
+  an unparseable title is shown without a part number, never invented.
+- **Home box** (after the four account cards, before "Naye uploads"): series
+  name + Season 5 pill, source (Instagram @khush.mod.owner), schedule
+  (roz 2 parts — 8:00 AM + 6:00 PM IST), a "Parts uploaded: X / 50" progress
+  bar (X = distinct parts seen on any account), per-account uploaded counts,
+  today's slot counts (subah window before 12 PM / shaam window from 12 PM)
+  + next scheduled slot, and a **"Panchayat page kholo →"** button.
+  With zero uploads it honestly shows 0 / 50 and "Pehla upload aaj hoga".
+- **Panchayat page** (new SPA page, sidebar item #14; bottom nav stays the
+  fixed 4 tabs, like the other non-tab pages): summary card (progress,
+  per-account KPI tiles, today's slot status, next slot, latest upload) +
+  one section per account (YouTube Enjoy, YouTube Hindi, Instagram Enjoy,
+  Instagram Hindi), each a table in part order: Part, linked title,
+  uploaded date + time (IST, 12-hour), views, likes, comments. Instagram
+  sections carry the honest note that per-Reel views are not public ("—").
+  Empty accounts show "Abhi is account par koi Panchayat upload nahi hua."
+- Also: `seriesOf()` now recognises "Panchayat" (series breakdowns/planner),
+  and Poora Dekho gained the Panchayat pipeline box (roz 2, chaaron accounts,
+  8:00 AM + 6:00 PM). No new CSS was needed — existing card/KPI/table/mile
+  classes and theme variables are reused; tables sit in `.tscroll`.
+- The private chat page remains absent, as before.
+
+## Audit changes (`scripts/audit-spa.js`, `scripts/test-spa.js`)
+
+- Sidebar count 13 → 14; new Panchayat checks: Home box presence + button
+  click-through to the page; page title; summary (source, slots, X/50
+  progress derived from the payload); 4 KPI tiles; 4 account sections;
+  populated path (latest upload, parsed "Part N", IST table, IG honest note)
+  and zero path (0/50, "pehla upload aaj hoga", 4 honest empty states).
+- `test-spa.js` page list now includes `panchayat`.
+- Two Round-2 seed assertions were made payload-derived: the hard-coded
+  "+30 subscribers" expectations described the 3 Dec capture (85 → 115);
+  Enjoy Multi Games has since grown to 126, so the delta-chip and Hafta-gain
+  checks now compute the expected values from the payload's recorded
+  history instead of a frozen number. No app logic changed for this.
+
+## Verification (2026-12-04)
+
+- `scripts/audit-spa.js` (live payload, 321 videos, 0 Panchayat yet) —
+  **100/100 checks passed, 0 JS errors** (Panchayat zero-state path: 6/6).
+- `scripts/audit-spa.js` with a fixture payload (live payload + 4 injected
+  Panchayat uploads across all four accounts, incl. a "Part - 1" title and
+  one part-less title) — **102/102 checks passed, 0 JS errors**
+  (Panchayat populated path: 8/8; progress computed as 2 / 50 distinct parts).
+- `scripts/audit-spa.js` with `WITH_SEED=1` — **110/110 checks passed,
+  0 JS errors.**
+- `scripts/test-store.js` — **PASSED**. `scripts/test-spa.js` — **PASSED**
+  (Panchayat page renders, 2,842 chars on collector data).
+- `node --check` clean on `public/app.js`, `scripts/audit-spa.js`,
+  `scripts/test-spa.js`.
+- Files changed in this pass: `public/app.js`, `scripts/audit-spa.js`,
+  `scripts/test-spa.js`, `AUDIT.md`.
