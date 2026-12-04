@@ -85,7 +85,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   const rows = (h) => (h.match(/vrow/g) || []).length;
 
   /* ---------- shell ---------- */
-  check('sidebar has 14 pages', doc.querySelectorAll('#sideNav .nav-item').length === 14, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
+  check('sidebar has 15 pages', doc.querySelectorAll('#sideNav .nav-item').length === 15, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
   check('bottom nav has exactly 4 tabs', doc.querySelectorAll('#bottomNav .nav-item').length === 4, 'got ' + doc.querySelectorAll('#bottomNav .nav-item').length);
   const bottomLabels = [...doc.querySelectorAll('#bottomNav .nav-item')].map((b) => b.textContent.trim());
   check('bottom tabs = Home/YouTube/Instagram/Day-wise', ['Home', 'YouTube', 'Instagram', 'Day-wise'].every((l) => bottomLabels.some((x) => x.includes(l))), bottomLabels.join('|'));
@@ -144,7 +144,15 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
     check('Panchayat button opens the Panchayat page', doc.querySelector('#pageTitle').textContent === 'Panchayat Web Series');
     await goto('home');
   }
-  check('GTA box on home (pipeline + schedule + counts)', v.includes('GTA — MasterNGTA') && v.includes('@masterngta') && v.includes('8:33 PM') && v.includes('GTA uploads ab tak:') && v.includes('Poora Dekho me GTA pipeline dekho'));
+  check('GTA box on home (pipeline + schedule + counts)', v.includes('GTA — MasterNGTA') && v.includes('@masterngta') && v.includes('8:33 PM') && v.includes('GTA uploads ab tak:'));
+  const gtaBtn = view().querySelector('[data-goto="gta"]');
+  check('GTA box button exists', !!gtaBtn);
+  if (gtaBtn) {
+    gtaBtn.click(); await sleep(300);
+    check('GTA button opens the GTA page', doc.querySelector('#pageTitle').textContent === 'GTA — MasterNGTA');
+    await goto('home');
+  }
+  check('Smart Insights strip on home', v.includes('Smart Insights'));
   check('GTA + Panchayat boxes share one row right after the account cards', (() => { const ai = v.indexOf('grid accounts'); const gi = v.indexOf('grid two'); const ni = v.indexOf('Naye uploads'); const row = gi > -1 && ni > gi ? v.slice(gi, ni) : ''; return ai > -1 && gi > ai && ni > gi && row.includes('GTA — MasterNGTA') && row.includes('Panchayat Web Series'); })());
 
   /* ---------- youtube ---------- */
@@ -194,6 +202,23 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   } else {
     check('honest zero state: 0 / 49 + pehla upload note', v.includes('0 / 49') && v.includes('pehla upload aaj hoga'));
     check('honest empty state in all 4 account sections', (v.match(/Abhi is account par koi Panchayat upload nahi hua/g) || []).length === 4, 'empties=' + (v.match(/Abhi is account par koi Panchayat upload nahi hua/g) || []).length);
+  }
+
+  /* ---------- gta ---------- */
+  await goto('gta');
+  v = viewHtml();
+  const gtaVids = (payload.videos || []).filter((x) => (x.title || '').toLowerCase().includes('gta'));
+  check('page title = GTA — MasterNGTA', doc.querySelector('#pageTitle').textContent === 'GTA — MasterNGTA');
+  check('summary: source + daily slot + honest no-fixed-total note', v.includes('@masterngta') && v.includes('8:33 PM') && v.includes('koi fixed total nahi'));
+  check('per-account KPI tiles (4)', (v.match(/GTA uploads/g) || []).length >= 4);
+  check('4 per-account sections', (v.match(/class="section"/g) || []).length === 4, 'sections=' + (v.match(/class="section"/g) || []).length);
+  if (gtaVids.length) {
+    check('latest GTA upload shown', v.includes('Latest GTA upload'));
+    check('account table with IST upload times', v.includes('<table') && v.includes('Uploaded (IST)'));
+    const igGta = gtaVids.filter((x) => x.accountKey === 'ig_enjoy' || x.accountKey === 'ig_hindi');
+    if (igGta.length) check('IG sections carry honest views note', v.includes('per-Reel views public nahi deta'));
+  } else {
+    check('honest empty state in all 4 account sections', (v.match(/Abhi is account par koi GTA upload nahi hua/g) || []).length === 4);
   }
 
   /* ---------- daywise ---------- */

@@ -1,8 +1,9 @@
 # Public Accounts Dashboard
 
 A standalone, public, **dynamic** website version of Rajender Mohan Verma's
-Accounts Dashboard — the same 9-page structure as the private Muse dashboard,
-built as a real Vercel web app anyone can open from a link.
+Accounts Dashboard — the same pages as the private Muse dashboard (15 in
+the sidebar; the private chat page is intentionally not mirrored), built
+as a real Vercel web app anyone can open from a link.
 
 **Accounts (always shown per-account — combined totals are never displayed):**
 
@@ -15,15 +16,21 @@ built as a real Vercel web app anyone can open from a link.
 
 ## Pages
 
-1. **Home** — today's per-account uploads, activity streak, 4 account cards, new uploads across accounts
+1. **Home** — today's per-account uploads, activity streak, Smart Insights, 4 account cards, GTA + Panchayat boxes, new uploads across accounts
 2. **YouTube** — both channels in detail with top + latest per-video lists
 3. **Instagram** — both accounts in detail, with an honest note about what IG publishes
-4. **Day-wise** — per-day uploads/views per account, 14-day SVG line chart, day navigation
-5. **Top Charts** — uploads ranked by views (likes/comments show an honest "not published" note)
-6. **Hafta Report** — this week vs last week per account (uploads + views, bar charts, deltas)
-7. **Goals & Milestones** — per-account follower/subscriber milestone ladders
-8. **Content Library** — every tracked upload, searchable / filterable / sortable
-9. **Compare** — any two accounts head-to-head
+4. **Panchayat** — Panchayat Season 5: per-part, per-account upload tables with IST times
+5. **GTA** — MasterNGTA GTA clips: per-part, per-account upload tables with IST times
+6. **Day-wise** — per-day uploads/views per account, 14-day SVG line chart, day navigation
+7. **Poora Dekho** — latest upload + every pipeline's schedule and today's status
+8. **Top Charts** — uploads ranked by views (likes/comments show an honest "not published" note)
+9. **Hafta Report** — this week vs last week per account (uploads + views, bar charts, deltas)
+10. **Goals & Milestones** — per-account follower/subscriber milestone ladders
+11. **Content Library** — every tracked upload, searchable / filterable / sortable
+12. **Compare** — any two accounts head-to-head
+13. **Alerts** — real change signals from the collected data
+14. **Growth Planner** — own-uploads analysis, best posting times, 7-day plan
+15. **Settings** — Dark / Light / System theme
 
 ## Architecture
 
@@ -36,9 +43,12 @@ lib/store.js       PostgreSQL layer (Neon)
 ```
 
 **Refresh-on-visit (no cron needed):** `/api/data` checks the newest snapshot.
-If it is older than **2 hours** (or none exists), it runs a fresh collection
-and awaits it before answering — so visitors always get data at most ~2h old,
-on any Vercel plan including Hobby.
+If it is older than **20 minutes** (or none exists), it runs a fresh collection
+and awaits it before answering — collection is parallel and timeout-bounded
+(~2.5s), so visitors always get data at most ~20 minutes old, on any Vercel
+plan including Hobby. An already-open page also re-checks every 5 minutes.
+(The window was 2 hours until 2026-12-04, when it was shortened so real-time
+changes actually reflect; see AUDIT.md Round 3.)
 
 **Data model (PostgreSQL on Neon):**
 
@@ -54,10 +64,13 @@ Tables are created automatically on first use (`CREATE TABLE IF NOT EXISTS`).
 **History seed:** the DB only started collecting on 2026-12-03, so
 `lib/history-seed.json` carries the REAL recorded history from Rajender's
 private Muse Accounts Dashboard (313 uploads + per-day aggregates,
-2026-11-23 → 2026-12-03). `lib/seed.js` merges it into every `/api/data`
-response — live DB rows always win; the seed only fills videos/days the DB
-does not have yet. This is what gives Day-wise / Hafta Report / streak /
-milestones their past-week depth from day one.
+2026-11-23 → 2026-12-03; refreshed 2026-12-04 with that day's 8 verified
+Instagram posts and the recorded IG follower counts). `lib/seed.js` merges
+it into every `/api/data` response — live DB rows always win; the seed
+only fills videos/days the DB does not have yet, and fills IG follower
+counts (never publicly readable) as clearly-labelled recorded values.
+This is what gives Day-wise / Hafta Report / streak / milestones their
+past-week depth from day one.
 
 ## Honest-data rules
 
@@ -85,7 +98,7 @@ milestones their past-week depth from day one.
 npm install
 node scripts/test-collect.js   # live collector test against real public sources
 node scripts/test-store.js     # store + API structure test (in-memory fake pg)
-node scripts/test-spa.js       # renders all 9 pages in jsdom with real collected data
+node scripts/test-spa.js       # renders all pages in jsdom with real collected data
 ```
 
 ## Deployment

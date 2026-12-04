@@ -15,7 +15,8 @@
    "2026-12-02",
    "2026-12-03"
   ],
-  "note": "Real recorded values only. Live DB rows always win; this seed only fills videos/days the public DB does not have yet. Followers/totalViews were recorded by the private dashboard only from 2026-12-02; earlier days carry uploadsCount only (nulls stay null). Instagram thumbnails are not in the seed (the private dashboard stores them as internal blobs); YouTube thumbnails are derived from the video id."
+  "note": "Real recorded values only. Live DB rows always win; this seed only fills videos/days the public DB does not have yet. Followers/totalViews were recorded by the private dashboard only from 2026-12-02; earlier days carry uploadsCount only (nulls stay null). Instagram thumbnails are not in the seed (the private dashboard stores them as internal blobs); YouTube thumbnails are derived from the video id.",
+  "seedRefresh": "2026-12-04: 8 Instagram posts of 4 Dec added from first-hand connector reads (incl. Panchayat Part 1 on both IG accounts, true UTC publish times), plus recorded IG follower counts (83 / 8) captured from the private dashboard at 2026-12-04T05:59:49Z. IG values are recorded snapshots, shown as stale/last-known."
  },
  "videos": [
   {
@@ -4399,6 +4400,118 @@
    "comments": null,
    "thumbnail": "https://i.ytimg.com/vi/ybTWOyedlZA/hqdefault.jpg",
    "kind": "short"
+  },
+  {
+   "id": "instagram:Dgg-bBpzB6I",
+   "accountKey": "ig_hindi",
+   "platform": "instagram",
+   "videoId": "Dgg-bBpzB6I",
+   "title": "Panchayat Season 5 🚜 | Panchayat office mein macha hungama 😂 Sachiv Ji phir Phulera mein! Part 1",
+   "link": "https://www.instagram.com/reel/Dgg-bBpzB6I/",
+   "publishedAt": "2026-12-04T05:41:57.000Z",
+   "views": null,
+   "likes": 2,
+   "comments": 5,
+   "thumbnail": null,
+   "kind": "reel"
+  },
+  {
+   "id": "instagram:Dgg9wBFTj1B",
+   "accountKey": "ig_enjoy",
+   "platform": "instagram",
+   "videoId": "Dgg9wBFTj1B",
+   "title": "Panchayat Season 5 🚜 | Panchayat office mein macha hungama 😂 Sachiv Ji phir Phulera mein! Part 1",
+   "link": "https://www.instagram.com/reel/Dgg9wBFTj1B/",
+   "publishedAt": "2026-12-04T05:34:57.000Z",
+   "views": null,
+   "likes": 2,
+   "comments": 4,
+   "thumbnail": null,
+   "kind": "reel"
+  },
+  {
+   "id": "instagram:DghAJXzzY9d",
+   "accountKey": "ig_hindi",
+   "platform": "instagram",
+   "videoId": "DghAJXzzY9d",
+   "title": "Main Tenu Phir Milangi ❤️ Part 11",
+   "link": "https://www.instagram.com/reel/DghAJXzzY9d/",
+   "publishedAt": "2026-12-04T05:55:59.000Z",
+   "views": null,
+   "likes": 1,
+   "comments": 1,
+   "thumbnail": null,
+   "kind": "reel"
+  },
+  {
+   "id": "instagram:Dgg_hD5z1ht",
+   "accountKey": "ig_enjoy",
+   "platform": "instagram",
+   "videoId": "Dgg_hD5z1ht",
+   "title": "Main Tenu Phir Milangi ❤️ Part 11",
+   "link": "https://www.instagram.com/reel/Dgg_hD5z1ht/",
+   "publishedAt": "2026-12-04T05:50:36.000Z",
+   "views": null,
+   "likes": 1,
+   "comments": 1,
+   "thumbnail": null,
+   "kind": "reel"
+  },
+  {
+   "id": "instagram:Dgg1ZmDTY22",
+   "accountKey": "ig_hindi",
+   "platform": "instagram",
+   "videoId": "Dgg1ZmDTY22",
+   "title": "🚽 Skibidi Toilet Episode 26 🚽",
+   "link": "https://www.instagram.com/reel/Dgg1ZmDTY22/",
+   "publishedAt": "2026-12-04T04:22:18.000Z",
+   "views": null,
+   "likes": 2,
+   "comments": 3,
+   "thumbnail": null,
+   "kind": "reel"
+  },
+  {
+   "id": "instagram:Dggukwmzmna",
+   "accountKey": "ig_hindi",
+   "platform": "instagram",
+   "videoId": "Dggukwmzmna",
+   "title": "The Kid Who Came Back Every Time He Died 😱🔥",
+   "link": "https://www.instagram.com/reel/Dggukwmzmna/",
+   "publishedAt": "2026-12-04T03:22:54.000Z",
+   "views": null,
+   "likes": 37,
+   "comments": 3,
+   "thumbnail": null,
+   "kind": "reel"
+  },
+  {
+   "id": "instagram:Dgg9xQszXR5",
+   "accountKey": "ig_enjoy",
+   "platform": "instagram",
+   "videoId": "Dgg9xQszXR5",
+   "title": "The Kid Who Came Back Every Time He Died 😱🔥",
+   "link": "https://www.instagram.com/reel/Dgg9xQszXR5/",
+   "publishedAt": "2026-12-04T05:36:00.000Z",
+   "views": null,
+   "likes": 1,
+   "comments": 0,
+   "thumbnail": null,
+   "kind": "reel"
+  },
+  {
+   "id": "instagram:DggqcroTEhZ",
+   "accountKey": "ig_enjoy",
+   "platform": "instagram",
+   "videoId": "DggqcroTEhZ",
+   "title": "🚽 Skibidi Toilet Episode 33 🚽",
+   "link": "https://www.instagram.com/reel/DggqcroTEhZ/",
+   "publishedAt": "2026-12-04T02:46:24.000Z",
+   "views": null,
+   "likes": 2,
+   "comments": 7,
+   "thumbnail": null,
+   "kind": "reel"
   }
  ],
  "history": [
@@ -4677,5 +4790,15 @@
     }
    }
   }
- ]
+ ],
+ "accounts": {
+  "ig_enjoy": {
+   "followers": 83,
+   "recordedAt": "2026-12-04T05:59:49.646Z"
+  },
+  "ig_hindi": {
+   "followers": 8,
+   "recordedAt": "2026-12-04T05:59:49.646Z"
+  }
+ }
 }

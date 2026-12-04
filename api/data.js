@@ -2,15 +2,19 @@
 /*
  * GET /api/data
  * Returns the full dashboard payload. Refresh-on-visit: if the newest
- * snapshot is older than 2 hours (or none exists), a fresh collection runs
- * first and is awaited, so visitors always see data at most ~2h old.
- * (Vercel Hobby has no reliable cron for this project — hence this design.)
+ * snapshot is older than 20 minutes (or none exists), a fresh collection
+ * runs first and is awaited, so a visit always reflects uploads made up
+ * to ~20 minutes ago. (Vercel Hobby has no reliable cron for this
+ * project — hence this design. The window was 2 hours until 2026-12-04,
+ * when Rajender reported that real-time changes were not reflecting;
+ * collection is parallel + timeout-bounded, so the shorter window is
+ * safe. The 2-hour rule still applies to his private Space dashboard.)
  */
 const { collect } = require('../lib/collector');
 const store = require('../lib/store');
 const { mergeSeed } = require('../lib/seed');
 
-const STALE_MS = 2 * 3600 * 1000;
+const STALE_MS = 20 * 60 * 1000;
 let collecting = null; // de-dupe concurrent refreshes in the same instance
 
 async function refreshIfStale() {

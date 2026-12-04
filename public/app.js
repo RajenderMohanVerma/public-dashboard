@@ -15,6 +15,7 @@ const PAGES = [
   { id: 'youtube', label: 'YouTube', icon: '▶️', title: 'YouTube', sub: 'Dono channels — detail ke liye channel kholo' },
   { id: 'instagram', label: 'Instagram', icon: '📸', title: 'Instagram', sub: 'Dono Instagram accounts — detail ke liye account kholo' },
   { id: 'panchayat', label: 'Panchayat', icon: '🎬', title: 'Panchayat Web Series', sub: 'Panchayat Season 5 clips — har part, har account, upload time ke saath' },
+  { id: 'gta', label: 'GTA', icon: '🚗', title: 'GTA — MasterNGTA', sub: 'MasterNGTA GTA clips — har part, har account, upload time ke saath' },
   { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads aur views — per account' },
   { id: 'pooradekho', label: 'Poora Dekho', icon: '👀', title: 'Poora Dekho', sub: 'Abhi latest + saari pipelines ka schedule aur aaj ka status' },
   { id: 'charts', label: 'Top Charts', icon: '🏆', title: 'Top Charts', sub: 'Best uploads ki ranking — asli public counts se' },
@@ -122,6 +123,16 @@ function dayFollowers(key, day) {
   const hs = (DATA.history || []).filter((h) => dayKey(h.collectedAt) === day && h.accounts && h.accounts[key] && isNum(h.accounts[key].followers));
   return hs.length ? hs[hs.length - 1].accounts[key].followers : null;
 }
+/* Followers change on one IST day vs the most recent earlier recorded day
+ * (null when either side is unrecorded — never estimated). */
+function dayFollowersDelta(key, day) {
+  const cur = dayFollowers(key, day);
+  if (cur == null) return null;
+  const earlier = (DATA.history || []).filter((h) => { const d = dayKey(h.collectedAt); return d && d < day && h.accounts && h.accounts[key] && isNum(h.accounts[key].followers); })
+    .slice().sort((a, b) => new Date(a.collectedAt) - new Date(b.collectedAt));
+  if (!earlier.length) return null;
+  return cur - earlier[earlier.length - 1].accounts[key].followers;
+}
 function platPill(a) {
   return a.platform === 'youtube' ? '<span class="pill yt">▶ YouTube</span>' : '<span class="pill ig">📸 Instagram</span>';
 }
@@ -171,6 +182,8 @@ function panchayatPart(title) {
   const m = String(title || '').match(/part\s*[-–—]?\s*(\d+)/i);
   return m ? parseInt(m[1], 10) : null;
 }
+/* Generic "Part N" parser (GTA page uses the same title convention). */
+function partOf(title) { return panchayatPart(title); }
 function panchayatProgress() {
   const vids = panchayatVideos();
   const seen = new Set(vids.map((v) => { const p = panchayatPart(v.title); return p != null ? 'part:' + p : 'title:' + v.title; }));
@@ -315,7 +328,7 @@ function accountCard(key) {
     ${top ? `<div class="top-upload">🏆 Top upload: <a href="${esc(top.link)}" target="_blank" rel="noopener">${esc(top.title)}</a><br/>${fmt(rankMetric === 'views' ? top.views : top.likes)} ${rankMetric}</div>` : ''}
     ${top3.length ? `<button class="btn ghost top3-btn" data-top3="${key}">Top 3 uploads dekho ▾</button>
     <div class="top3-list" id="top3-${key}" hidden>${top3.map((v, i) => videoRow(v, { rank: i + 1, metric: rankMetric })).join('')}</div>` : ''}
-    ${a.platform === 'instagram' && !a.ok ? `<div class="top-upload">ℹ️ Instagram does not publish profile counts to anonymous visitors right now, so fresh numbers are unavailable — shown as “—” rather than guessed.</div>` : ''}
+    ${a.platform === 'instagram' && !a.ok ? `<div class="top-upload">ℹ️ Instagram does not publish profile counts to anonymous visitors right now, so fresh numbers are unavailable — shown as “—” rather than guessed.${a.recordedAt ? `<br/>Followers upar last recorded value hai — ${new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(a.recordedAt))} IST ko record hua tha (private dashboard se), live count nahi hai.` : ''}</div>` : ''}
     <div style="margin-top:13px"><a href="${esc(a.url || '#')}" target="_blank" rel="noopener">Open channel →</a></div>
   </div>`;
 }
@@ -399,7 +412,7 @@ function gtaBox() {
     <p class="note" style="margin-top:10px">GTA uploads ab tak: <b style="color:var(--text)">${vids.length}</b></p>
     <p class="note">Per account ab tak: ${ACCOUNT_ORDER.map((k) => `${esc(ACCOUNT_META[k].handle)}: <b style="color:var(--text)">${gtaVideos(k).length}</b>`).join(' • ')}</p>
     ${latest ? `<p class="note">Latest upload: <b style="color:var(--text)">${esc(latest.title)}</b> — ${prettyDay(dayKey(latest.publishedAt))}, ${fmtTimeIST(latest.publishedAt)} IST</p>` : '<p class="note">Abhi koi GTA upload tracked nahi hai.</p>'}
-    <div style="margin-top:13px"><button class="btn" data-goto="pooradekho">Poora Dekho me GTA pipeline dekho →</button></div>
+    <div style="margin-top:13px"><button class="btn" data-goto="gta">GTA page kholo →</button></div>
   </div>`;
 }
 
@@ -419,6 +432,32 @@ function panchayatBox() {
     <p class="note">Aaj ke slots — 8:00 AM par ${slots.morning} uploads • 6:00 PM par ${slots.evening} uploads • Agla slot: ${slots.next}</p>
     <div style="margin-top:13px"><button class="btn" data-goto="panchayat">Panchayat page kholo →</button></div>
   </div>`;
+}
+
+function smartInsights() {
+  const rows = [];
+  const todayVids = (DATA.videos || []).filter((v) => dayKey(v.publishedAt) === todayKey(0));
+  const bestToday = byViews(todayVids)[0] || byMetric(todayVids, 'likes')[0] || null;
+  if (bestToday) {
+    const metric = isNum(bestToday.views) ? 'views' : 'likes';
+    rows.push(`<div class="rec-row"><span>🏆 Aaj ka best upload</span><b style="text-align:right;max-width:62%">${esc(bestToday.title.slice(0, 46))}${bestToday.title.length > 46 ? '…' : ''} — ${fmt(bestToday[metric])} ${metric} • ${esc(ACCOUNT_META[bestToday.accountKey].handle)}</b></div>`);
+  }
+  let topDelta = null;
+  for (const k of ACCOUNT_ORDER) {
+    const d = followersDelta(k);
+    if (d && d.delta > 0 && (!topDelta || d.delta > topDelta.d.delta)) topDelta = { k, d };
+  }
+  if (topDelta) rows.push(`<div class="rec-row"><span>📈 Sabse tez badlav (recorded)</span><b>${esc(ACCOUNT_META[topDelta.k].name)} ${esc(ACCOUNT_META[topDelta.k].handle)} — +${fmt(topDelta.d.delta)} followers/subscribers</b></div>`);
+  let nearest = null;
+  for (const k of ACCOUNT_ORDER) {
+    const mi = milestoneInfo(account(k).followers);
+    if (mi && mi.next && (!nearest || mi.remaining < nearest.mi.remaining)) nearest = { k, mi };
+  }
+  if (nearest) rows.push(`<div class="rec-row"><span>🎯 Sabse paas milestone</span><b>${esc(ACCOUNT_META[nearest.k].name)} ${esc(ACCOUNT_META[nearest.k].handle)} — ${fmt(nearest.mi.next)} se sirf ${fmt(nearest.mi.remaining)} door</b></div>`);
+  const latest = sortedByDate(DATA.videos || [])[0] || null;
+  if (latest) rows.push(`<div class="rec-row"><span>🆕 Sabse naya upload</span><b style="text-align:right;max-width:62%">${esc(latest.title.slice(0, 46))}${latest.title.length > 46 ? '…' : ''} • ${timeAgo(latest.publishedAt)} • ${esc(ACCOUNT_META[latest.accountKey].handle)}</b></div>`);
+  if (!rows.length) return '';
+  return `<div class="card reveal" style="margin-top:18px"><h3>💡 Smart Insights</h3><div style="margin-top:6px">${rows.join('')}</div></div>`;
 }
 
 /* ---------------- HOME (mirror of the Space Home) ---------------- */
@@ -453,6 +492,7 @@ function renderHome(el) {
         ${progRows.map((r) => `<div class="prog-row"><span class="prog-lab">${esc(ACCOUNT_META[r.k].name)} ${esc(ACCOUNT_META[r.k].handle)}</span><div class="mile-bar prog-bar"><div class="mile-fill anim" style="width:${r.pct != null ? Math.min(100, r.pct) : 0}%"></div></div><span class="prog-val">${r.t} uploads${r.pct != null ? ` • ${r.pct}%` : ' • average ke liye data kam hai'}</span></div>`).join('')}
       </div>
     </div>
+    ${smartInsights()}
     <div class="grid accounts" style="margin-top:18px">${ACCOUNT_ORDER.map(accountCard).join('')}</div>
     <div class="grid two" style="margin-top:18px">${gtaBox()}${panchayatBox()}</div>
     <div class="section">
@@ -609,7 +649,7 @@ function renderDaywise(el) {
       </div>
       ${best ? `<div class="card" style="margin-top:14px"><h3>🏆 Din ka best upload</h3><div class="vlist" style="margin-top:10px">${videoRow(best)}</div></div>` : ''}
       <div class="grid accounts" style="margin-top:14px">
-        ${ACCOUNT_ORDER.map((k) => { const kv = dv.filter((v) => v.accountKey === k); const fl = dayFollowers(k, selDay); return `<div class="stat" style="padding:14px"><div class="v">${kv.length} uploads</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} • ${fmt(kv.reduce((s, v) => s + (v.views || 0), 0))} views${fl != null ? ` • ${fmt(fl)} ${ACCOUNT_META[k].platform === 'youtube' ? 'subscribers' : 'followers'} (recorded)` : ''}</div></div>`; }).join('')}
+        ${ACCOUNT_ORDER.map((k) => { const kv = dv.filter((v) => v.accountKey === k); const fl = dayFollowers(k, selDay); const fd = dayFollowersDelta(k, selDay); return `<div class="stat" style="padding:14px"><div class="v">${kv.length} uploads</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} • ${fmt(kv.reduce((s, v) => s + (v.views || 0), 0))} views${fl != null ? ` • ${fmt(fl)} ${ACCOUNT_META[k].platform === 'youtube' ? 'subscribers' : 'followers'} (recorded)${fd != null && fd !== 0 ? ` • badlav ${fd > 0 ? '+' : ''}${fmt(fd)} pichle record se` : ''}` : ''}</div></div>`; }).join('')}
       </div>
     </div>
 
@@ -777,6 +817,53 @@ function renderPanchayat(el) {
       <div class="rec-row"><span>Agla scheduled slot</span><b>${esc(slots.next)}</b></div>
       ${latest ? `<h4 class="sub-h" style="margin-top:16px">🆕 Latest Panchayat upload</h4><div class="vlist">${videoRow(latest)}</div>`
         : '<div class="empty" style="margin-top:14px">Abhi koi Panchayat upload nahi hua — pehla upload aaj hoga (Part 1).</div>'}
+    </div>
+    ${sections}`;
+  postRender(el);
+}
+
+/* ---------------- GTA PAGE (mirror of the private dashboard's GTA view) ---------------- */
+function renderGta(el) {
+  const all = gtaVideos();
+  const latest = sortedByDate(all)[0] || null;
+  const sections = ACCOUNT_ORDER.map((key) => {
+    const m = ACCOUNT_META[key];
+    const vids = gtaVideos(key).slice().sort((a, b) => {
+      const pa = partOf(a.title), pb = partOf(b.title);
+      if (pa != null && pb != null) return pa - pb;
+      if (pa != null) return -1;
+      if (pb != null) return 1;
+      return new Date(a.publishedAt) - new Date(b.publishedAt);
+    });
+    const rowsHtml = vids.map((v) => {
+      const p = partOf(v.title);
+      return `<tr>
+        <td>${p != null ? 'Part ' + p : '—'}</td>
+        <td><a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.title)}</a></td>
+        <td>${v.publishedAt ? prettyDay(dayKey(v.publishedAt)) + ' • ' + fmtTimeIST(v.publishedAt) + ' IST' : '—'}</td>
+        <td>${fmt(v.views)}</td><td>${fmt(v.likes)}</td><td>${fmt(v.comments)}</td>
+      </tr>`;
+    }).join('');
+    return `<div class="section">
+      <div class="section-head"><h2>${m.platform === 'youtube' ? '▶️' : '📸'} ${esc(m.name)} ${esc(m.handle)}</h2><span class="hint">${vids.length} GTA uploads</span></div>
+      ${vids.length ? `<div class="card reveal"><div class="tscroll"><table class="cmp">
+        <tr><th>Part</th><th>Title</th><th>Uploaded (IST)</th><th>Views</th><th>Likes</th><th>Comments</th></tr>
+        ${rowsHtml}</table></div>
+        ${m.platform === 'instagram' ? '<p class="note">Instagram per-Reel views public nahi deta — isliye Views “—” hai; likes/comments sirf wahi dikhte hain jo recorded hain.</p>' : ''}
+      </div>` : '<div class="empty">Abhi is account par koi GTA upload nahi hua.</div>'}
+    </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="card reveal">
+      <div class="hero-top"><h3>🚗 GTA — MasterNGTA</h3><span class="pill live"><span class="pulse-dot"></span>LIVE</span></div>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:6px">Source: Instagram <b style="color:var(--text)">@masterngta</b> ke GTA 5 / FiveM clips — full transform + full SEO ke saath chaaron accounts par post. Roz 1 video: raat <b style="color:var(--text)">8:33 PM</b> IST. Ye series jaari hai — source par abhi aur clips aate rehte hain, isliye kul parts ka koi fixed total nahi hai; neeche sirf asal uploads ki ginati hai.</p>
+      <div class="kpis" style="margin-top:14px">
+        ${ACCOUNT_ORDER.map((k) => `<div class="kpi"><div class="v">${gtaVideos(k).length}</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} — GTA uploads</div></div>`).join('')}
+      </div>
+      <div class="rec-row" style="margin-top:10px"><span>Kul GTA uploads (chaaron accounts, alag-alag ginati upar hai)</span><b>${all.length}</b></div>
+      <div class="rec-row"><span>Roz ka slot</span><b>1 video — raat 8:33 PM IST</b></div>
+      ${latest ? `<h4 class="sub-h" style="margin-top:16px">🆕 Latest GTA upload</h4><div class="vlist">${videoRow(latest)}</div>`
+        : '<div class="empty" style="margin-top:14px">Abhi koi GTA upload tracked nahi hai.</div>'}
     </div>
     ${sections}`;
   postRender(el);
@@ -1203,8 +1290,10 @@ function renderSettings(el) {
       <h3>ℹ️ Is dashboard ke baare me</h3>
       <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-top:6px">
         Ye Rajender Mohan Verma ke private Muse Accounts Dashboard ki public copy hai — wahi pages, wahi sections.
-        Numbers YouTube / Instagram ke public pages se aate hain aur data 2 ghante se purana hote hi khud refresh ho jata hai.
+        Numbers YouTube / Instagram ke public pages se aate hain; data 20 minute se purana hote hi kisi bhi visit par khud refresh ho jata hai,
+        aur page khula rahe to har 5 minute me khud naya data check hota hai.
         Jo metric platform public nahi deta (jaise Instagram per-Reel views) woh “—” dikhta hai — kabhi andaz se nahi bhara jata.
+        Instagram ke followers jaise kuch numbers public nahi milte; jahan woh dikhte hain, woh private dashboard ki last recorded value hai aur “stale — last known” label ke saath aati hai.
         Har account hamesha alag dikhaya jata hai; combined totals kahin nahi hain.
       </p>
       <p style="color:var(--muted);font-size:14px;margin-top:10px">Last updated: <b style="color:var(--text)">${DATA.collectedAt ? new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(DATA.collectedAt)) + ' IST (' + timeAgo(DATA.collectedAt) + ')' : '—'}</b></p>
@@ -1219,6 +1308,7 @@ const RENDERERS = {
   youtube: (el) => platformPage(el, 'youtube'),
   instagram: (el) => platformPage(el, 'instagram'),
   panchayat: renderPanchayat,
+  gta: renderGta,
   daywise: renderDaywise,
   pooradekho: renderPooraDekho,
   charts: renderCharts,
@@ -1253,11 +1343,12 @@ function render() {
 function setStamps() {
   const fresh = DATA && DATA.collectedAt && Date.now() - new Date(DATA.collectedAt).getTime() < 2 * 3600e3;
   const t = DATA && DATA.collectedAt
-    ? `<span class="pulse-dot"></span><b>Last updated:</b> ${new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(DATA.collectedAt))} IST (${timeAgo(DATA.collectedAt)})${fresh ? ' • LIVE' : ''}<br/>Auto-refreshes when data is over 2 hours old.`
+    ? `<span class="pulse-dot"></span><b>Last updated:</b> ${new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(DATA.collectedAt))} IST (${timeAgo(DATA.collectedAt)})${fresh ? ' • LIVE' : ''}<br/>Data 20 minute se purana ho to visit par khud refresh ho jata hai; page khula rahe to har 5 minute me khud check hota hai.`
     : 'Loading…';
   const s1 = $('#updatedStamp'); if (s1) s1.innerHTML = t;
   const s2 = $('#updatedStampTop'); if (s2) s2.innerHTML = t;
 }
+let lastLoadAt = 0;
 async function load() {
   try {
     const res = await fetch('/api/data', { cache: 'no-store' });
@@ -1265,9 +1356,24 @@ async function load() {
   } catch (e) {
     DATA = { error: 'Network error: ' + e.message, accounts: {}, videos: [], history: [] };
   }
+  lastLoadAt = Date.now();
   setStamps();
   render();
 }
+/* Real-time feel (2026-12-04): while the page stays open, quietly re-check
+ * every 5 minutes (and when the tab becomes visible again) so new uploads
+ * appear without a manual refresh. Skipped while the user is typing in a
+ * field, so a background reload never wipes an in-progress search. */
+function maybeAutoRefresh() {
+  if (document.hidden) return;
+  if (Date.now() - lastLoadAt < 5 * 60 * 1000) return;
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+  load();
+}
+const autoRefreshTimer = setInterval(maybeAutoRefresh, 60 * 1000);
+if (autoRefreshTimer && typeof autoRefreshTimer.unref === 'function') autoRefreshTimer.unref();
+document.addEventListener('visibilitychange', maybeAutoRefresh);
 $('#refreshBtn').onclick = () => {
   $('#view').innerHTML = '<div class="skel-wrap" aria-hidden="true"><div class="skel skel-hero"></div><div class="skel-grid"><div class="skel skel-card"></div><div class="skel skel-card"></div></div></div><p class="loading-note">Refreshing…</p>';
   load();

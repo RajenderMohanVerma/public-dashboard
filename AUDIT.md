@@ -407,3 +407,114 @@ Re-verification:
 - `node --check` clean on `public/app.js` and `scripts/audit-spa.js`.
 - Files changed in this pass: `public/app.js`, `scripts/audit-spa.js`,
   `AUDIT.md`.
+
+# Round 3 (2026-12-04) — real-time freshness fix + GTA page + parity top-up
+
+Rajender's complaints: (1) "public wale me kuch changes nahi ho rahe real
+life real time pe" — today's uploads were not reflecting; (2) make the
+public site much better — every private-dashboard feature except the
+Chatbot page, which stays completely absent (his standing order).
+
+## 1) What was blocking real-time updates — and the fix
+
+The freshness chain had four weak links, all confirmed against live data:
+
+- **The 2-hour refresh window.** `/api/data` only collected when the newest
+  snapshot was >2h old. On 2026-12-04 the last collection ran 05:01Z;
+  Panchayat Part 1 (YouTube Enjoy, published 05:51Z) and Main Tenu Part 11
+  (both channels, ~05:30Z) landed after it, so visits kept serving the
+  05:01Z snapshot. **Fix:** the window is now **20 minutes**
+  (`STALE_MS` in `api/data.js`). The 2-hour rule still applies to the
+  private Space dashboard; it was Rajender's explicit complaint here that
+  authorised the shorter window for the public site.
+- **Sequential, unbounded collection.** The collector fetched the four
+  accounts one after another with no timeout, so one slow source (the IG
+  login-wall attempts) could eat the function's whole budget and risk a
+  timeout that left stale data in place. **Fix:** all four accounts are
+  collected in parallel and every fetch has a 12-second abort timeout.
+  A full collection now takes ~2.5s (verified with
+  `scripts/test-collect.js`: 29 videos, Panchayat Part 1 and Main Tenu
+  Part 11 included). `vercel.json` also sets `maxDuration: 60` for both
+  API functions.
+- **An open page never re-fetched.** The SPA loaded `/api/data` once.
+  **Fix:** the page quietly re-checks every 5 minutes while open (and when
+  the tab becomes visible again), skipping the reload while the user is
+  typing in a field. Stamps and the Settings page now state the real
+  behaviour ("20 minute se purana ho to visit par khud refresh").
+- **Instagram uploads only existed in the 3 Dec seed.** The collector can
+  never read IG posts (login wall), so 4 Dec IG uploads were invisible.
+  **Fix (recorded-data refresh, same mechanism as Round 2):** 8 Instagram
+  posts of 4 Dec were verified first-hand through the linked Instagram
+  account and appended to `lib/history-seed.json` — including Panchayat
+  Part 1 on both IG accounts, Main Tenu Part 11 on both, Skibidi Ep.26/33
+  and the OddBloxx story on both — with true UTC publish times, real
+  likes/comments, views `null`. The seed also gained recorded IG follower
+  counts (83 / 8, captured from the private dashboard 2026-12-04T05:59Z);
+  `lib/seed.js` fills ONLY null account fields with them and marks the
+  account `stale` with its `recordedAt`, so the cards honestly show
+  "stale — last known" plus the recorded date. Live values always win.
+
+**Panchayat count, verified honestly:** the public site counts a video as
+Panchayat only when it is publicly real. At this pass, Part 1 is publicly
+verifiable on 3 of 4 accounts — YouTube Enjoy (live RSS), IG Enjoy and IG
+Hindi (connector-verified, in the seed). The Hindi Studio YouTube upload
+was **not public yet** (absent from the channel RSS and channel pages;
+the video id linked from the IG caption returns Not Found on oEmbed — it
+is the claimed/replaced upload chain still settling). It was NOT invented
+into the data: the moment it goes public, the RSS + 20-minute refresh put
+it on the site automatically and the count becomes 4 with no manual step.
+The private dashboard's "5" was also explained in passing: it counted both
+Enjoy uploads (the claimed original and its replacement) plus the
+not-yet-public Hindi one.
+
+**Deliberately not done:** a YouTube channel-grid scrape to widen the
+RSS 15-item window. The Shorts grid carries no publish dates at all (only
+title + views), so grid-only videos could not be day-bucketed honestly,
+and the videos-grid markup is brittle. RSS-15 + 20-minute refresh +
+recorded-seed backfill is the robust honest chain; documented here as the
+accepted residual gap (an unvisited stretch over ~a day on the
+17-uploads/day Hindi channel can miss items until a seed refresh).
+
+## 2) Feature parity added this round
+
+- **Dedicated GTA page** (the private dashboard has one; the public GTA
+  box previously detoured to Poora Dekho). Mirrors the Panchayat page:
+  pipeline summary, per-account KPI tiles, latest upload, per-account
+  tables (Part, title, IST upload time, views/likes/comments) with the
+  honest IG views note, and an explicit note that the series has no fixed
+  total. The Home GTA box button now opens it. Sidebar is 15 pages;
+  bottom nav stays exactly 4 tabs; no Chatbot anywhere (asserted).
+- **Smart Insights strip on Home** (the private Home has an insights
+  strip): today's best upload, biggest recorded followers gain, nearest
+  milestone, latest upload — all derived from the same payload.
+- **Day-wise per-account tiles** now also show the recorded followers
+  change vs the previous recorded day.
+- **Design elevation:** sticky topbar (title + last-updated stay visible),
+  table-row and KPI hover states, themed sidebar scrollbar, selection
+  colour, bottom-nav active indicator. Mirror structure and labels
+  unchanged.
+
+**Still not portable (unchanged, by design):** the private dashboard's
+combined totals / audience trend / platform totals (Rajender's
+per-account-only rule for this dashboard), its plan-task board and chat
+page (private work state; the Chatbot is banned outright), IG per-Reel
+views and fresh IG profile counts (not public — recorded values are shown
+labelled instead), YouTube per-video likes/comments (RSS does not publish
+them), and IG thumbnails (internal blob paths in the private records).
+
+## 3) Round-3 verification
+
+- `scripts/test-store.js` — **PASSED** (assertions now derive the seed
+  size from the seed file and cover the recorded-IG fill + stale marking).
+- `scripts/test-spa.js` — **PASSED** (all pages incl. the new GTA page).
+- `scripts/audit-spa.js` (live payload) — **112/112 checks, 0 JS errors**.
+- `scripts/audit-spa.js` with `WITH_SEED=1` — **123/123 checks, 0 JS
+  errors** (new: 15-page sidebar, GTA page section, GTA box click-through,
+  Smart Insights).
+- `scripts/test-collect.js` — full collection in ~2.5s, 29 videos.
+- `node --check` clean on all touched files; secret scan clean before push.
+- Files changed: `api/data.js`, `lib/collector.js`, `lib/seed.js`,
+  `lib/history-seed.json`, `public/app.js`, `public/style.css`,
+  `vercel.json`, `scripts/audit-spa.js`, `scripts/test-spa.js`,
+  `scripts/test-store.js`, `README.md`, `AUDIT.md`.
+

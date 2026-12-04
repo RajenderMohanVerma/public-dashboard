@@ -75,7 +75,11 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
   const store = require('../lib/store');
   const snap1 = {
     collectedAt: new Date().toISOString(),
-    accounts: { yt_enjoy: { followers: 100, totalViews: 5000, uploadsCount: null } },
+    accounts: {
+      yt_enjoy: { followers: 100, totalViews: 5000, uploadsCount: null },
+      ig_enjoy: { followers: null, totalViews: null, uploadsCount: null },
+      ig_hindi: { followers: null, totalViews: null, uploadsCount: null },
+    },
     videos: [
       { id: 'youtube:aaa', accountKey: 'yt_enjoy', platform: 'youtube', videoId: 'aaa', title: 'T1', link: 'https://x', publishedAt: new Date().toISOString(), views: 10, likes: null, comments: null, thumbnail: '', kind: 'short' },
     ],
@@ -102,17 +106,25 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
   console.log('store.js (pg): append-history + video-upsert + payload  OK');
 
   // /api/data with a fresh snapshot -> no collection, returns payload.
-  // Round 2: the handler merges lib/history-seed.json (313 recorded videos);
-  // the stub DB video must survive with its own fresher values (DB wins).
+  // The handler merges lib/history-seed.json (recorded videos; 313 at the
+  // Round-2 capture, 321 after the 2026-12-04 refresh); the stub DB video
+  // must survive with its own fresher values (DB wins). The expected total
+  // is derived from the seed file itself so seed refreshes don't break it.
+  const seedFile = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'history-seed.json'), 'utf8'));
   const dataHandler = require('../api/data');
   let statusCode = null, body = null;
   const res = { status(c) { statusCode = c; return this; }, json(o) { body = o; return this; }, setHeader() {} };
   await dataHandler({}, res);
   assert.strictEqual(statusCode, 200);
-  assert.strictEqual(body.videos.length, 314, 'merged payload = 1 DB video + 313 seed videos');
+  assert.strictEqual(body.videos.length, 1 + seedFile.videos.length, 'merged payload = 1 DB video + all seed videos');
   const stub = body.videos.find((v) => v.id === 'youtube:aaa');
   assert.ok(stub && stub.views === 42, 'DB row wins over seed');
   assert.ok(body.history.length >= 11, 'seed history days merged in');
+  // Recorded IG stats fill only null fields and arrive marked stale.
+  assert.strictEqual(body.accounts.ig_enjoy.followers, seedFile.accounts.ig_enjoy.followers, 'recorded IG followers filled from seed');
+  assert.strictEqual(body.accounts.ig_enjoy.stale, true, 'recorded IG followers marked stale');
+  assert.ok(body.accounts.ig_enjoy.recordedAt, 'recorded IG followers carry their capture time');
+  assert.strictEqual(body.accounts.yt_enjoy.followers, 100, 'live DB followers never overwritten by seed');
   console.log('api/data.js: fresh snapshot + seed merge served, HTTP', statusCode, ' OK');
 
   // /api/collect ADMIN_KEY gate
