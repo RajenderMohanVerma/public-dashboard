@@ -144,6 +144,8 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
     check('Panchayat button opens the Panchayat page', doc.querySelector('#pageTitle').textContent === 'Panchayat Web Series');
     await goto('home');
   }
+  check('GTA box on home (pipeline + schedule + counts)', v.includes('GTA — MasterNGTA') && v.includes('@masterngta') && v.includes('8:33 PM') && v.includes('GTA uploads ab tak:') && v.includes('Poora Dekho me GTA pipeline dekho'));
+  check('GTA + Panchayat boxes share one row right after the account cards', (() => { const ai = v.indexOf('grid accounts'); const gi = v.indexOf('grid two'); const ni = v.indexOf('Naye uploads'); const row = gi > -1 && ni > gi ? v.slice(gi, ni) : ''; return ai > -1 && gi > ai && ni > gi && row.includes('GTA — MasterNGTA') && row.includes('Panchayat Web Series'); })());
 
   /* ---------- youtube ---------- */
   await goto('youtube', 1200);

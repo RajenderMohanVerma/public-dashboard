@@ -372,3 +372,38 @@ updated to match. Re-verification after the fix:
 - `scripts/test-spa.js` — **PASSED**.
 - Files changed in this correction: `public/app.js`, `scripts/audit-spa.js`,
   `AUDIT.md`.
+
+## Home layout (2026-12-04): GTA + Panchayat boxes in one row
+
+On Rajender's order, the Home page now places the GTA box and the Panchayat
+Web Series box **together in one row** (`.grid.two`, equal width on desktop,
+stacking on mobile), immediately **after the four account cards** and before
+the "Naye uploads" section. The Panchayat box content is unchanged — only its
+position/wrapping moved (its old inline `margin-top` now lives on the row
+wrapper).
+
+The public Home previously had **no GTA box** (GTA appeared only in the
+Poora Dekho pipeline list), so a new `gtaBox()` was added in the same card
+style, fed only by the `/api/data` payload: a video counts as GTA when its
+title contains "gta" (case-insensitive, same rule as `seriesOf()`). It shows
+the static pipeline line ("@masterngta GTA — roz 1 video, raat 8:33 PM IST"),
+total GTA uploads, per-account counts, the latest upload (title + IST date
+and 12-hour time), an honest empty state when none are tracked, and a button
+to the existing Poora Dekho page (no new page built). Against the live
+payload at build time it renders populated: 20 GTA-titled uploads
+(yt_enjoy 16, yt_hindi 2, ig_enjoy 1, ig_hindi 1), latest "GTA 5 Part 2"
+(3 Dec 2026).
+
+Two audit checks were added (`scripts/audit-spa.js`, Home section): the GTA
+box renders with pipeline + schedule + counts, and the GTA + Panchayat boxes
+share one `grid two` row between the account cards and "Naye uploads".
+Re-verification:
+
+- `scripts/audit-spa.js` (live payload) — **102/102 checks passed,
+  0 JS errors** (100 before + the 2 new checks).
+- `scripts/audit-spa.js` with `WITH_SEED=1` — **112/112 checks passed,
+  0 JS errors**.
+- `scripts/test-spa.js` — **PASSED**.
+- `node --check` clean on `public/app.js` and `scripts/audit-spa.js`.
+- Files changed in this pass: `public/app.js`, `scripts/audit-spa.js`,
+  `AUDIT.md`.

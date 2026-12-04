@@ -382,12 +382,33 @@ function deltaHtml(cur, prev) {
   return '<span class="delta-flat">■ same as last week</span>';
 }
 
+/* ---------------- GTA — MasterNGTA pipeline ----------------
+ * A video counts as GTA when its title contains "gta" (case-insensitive),
+ * matching seriesOf(). Fed only by the /api/data payload. */
+function isGta(v) { return String(v.title || '').toLowerCase().includes('gta'); }
+function gtaVideos(key) { return (DATA.videos || []).filter((v) => isGta(v) && (!key || v.accountKey === key)); }
+
+/* GTA box on Home — shares one row with the Panchayat box, right after the
+ * four account cards. Same card style as the Panchayat box. */
+function gtaBox() {
+  const vids = sortedByDate(gtaVideos());
+  const latest = vids[0] || null;
+  return `<div class="card reveal">
+    <div class="hero-top"><h3>🚗 GTA — MasterNGTA</h3><span class="pill live">Roz 1 video</span></div>
+    <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:4px">Clips ka source: Instagram <b style="color:var(--text)">@masterngta</b> • Roz 1 video — raat 8:33 PM IST • Chaaron accounts par</p>
+    <p class="note" style="margin-top:10px">GTA uploads ab tak: <b style="color:var(--text)">${vids.length}</b></p>
+    <p class="note">Per account ab tak: ${ACCOUNT_ORDER.map((k) => `${esc(ACCOUNT_META[k].handle)}: <b style="color:var(--text)">${gtaVideos(k).length}</b>`).join(' • ')}</p>
+    ${latest ? `<p class="note">Latest upload: <b style="color:var(--text)">${esc(latest.title)}</b> — ${prettyDay(dayKey(latest.publishedAt))}, ${fmtTimeIST(latest.publishedAt)} IST</p>` : '<p class="note">Abhi koi GTA upload tracked nahi hai.</p>'}
+    <div style="margin-top:13px"><button class="btn" data-goto="pooradekho">Poora Dekho me GTA pipeline dekho →</button></div>
+  </div>`;
+}
+
 /* Panchayat box on Home — series summary + button to the Panchayat page. */
 function panchayatBox() {
   const prog = panchayatProgress();
   const slots = panchayatTodaySlots();
   const pct = Math.min(100, Math.round((prog.uploadedParts / prog.total) * 100));
-  return `<div class="card reveal" style="margin-top:18px">
+  return `<div class="card reveal">
     <div class="hero-top"><h3>🎬 Panchayat Web Series</h3><span class="pill live">Season 5</span></div>
     <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:4px">Clips ka source: Instagram <b style="color:var(--text)">@khush.mod.owner</b> • Roz 2 parts — subah 8:00 AM + shaam 6:00 PM IST • Chaaron accounts par</p>
     <div class="mile">
@@ -433,7 +454,7 @@ function renderHome(el) {
       </div>
     </div>
     <div class="grid accounts" style="margin-top:18px">${ACCOUNT_ORDER.map(accountCard).join('')}</div>
-    ${panchayatBox()}
+    <div class="grid two" style="margin-top:18px">${gtaBox()}${panchayatBox()}</div>
     <div class="section">
       <div class="section-head"><h2>🆕 Naye uploads — chaaron accounts, ek saath</h2><span class="hint">Latest first • har upload apne account ke saath labelled</span></div>
       ${newUploads.length ? `<div class="vlist">${newUploads.map((v) => videoRow(v)).join('')}</div>` : '<div class="empty">No uploads tracked yet.</div>'}
