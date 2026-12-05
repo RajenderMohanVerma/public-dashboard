@@ -48,6 +48,7 @@ const uiState = {
   library: { q: '', account: 'all', sort: 'new' },
   compare: { a: 'yt_enjoy', b: 'yt_hindi' },
   alerts: { cat: 'all' },
+  community: { date: 'all', channel: 'all', metric: 'posts' },
 };
 
 /* ---------------- helpers ---------------- */
@@ -929,19 +930,60 @@ function communityPostCard(post) {
     <div style="margin-top:14px"><a class="btn" href="${esc(post.link)}" target="_blank" rel="noopener">YouTube par post kholo →</a></div>
   </div>`;
 }
+function communityGraphHtml(all, keys, metric, selectedDate) {
+  const graphDays = Array.from({ length: 14 }, (_, i) => todayKey(13 - i));
+  const valueOf = (key, day) => {
+    const posts = all.filter((post) => post.accountKey === key && dayKey(post.publishedAt) === day);
+    if (metric === 'posts') return posts.length;
+    return communitySum(posts, metric) || 0;
+  };
+  const maxValue = Math.max(1, ...graphDays.flatMap((day) => keys.map((key) => valueOf(key, day))));
+  const metricLabel = { posts: 'Posts', likes: 'Likes', comments: 'Comments', totalVotes: 'Votes' }[metric] || 'Posts';
+  const columns = graphDays.map((day) => {
+    const bars = keys.map((key) => {
+      const value = valueOf(key, day);
+      const height = Math.max(value ? 8 : 2, Math.round((value / maxValue) * 132));
+      return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:18px" title="${esc(ACCOUNT_META[key].name)} • ${prettyDay(day)} • ${fmt(value)} ${metricLabel}">
+        <span style="font-size:11px;font-weight:700;color:var(--muted)">${fmt(value)}</span>
+        <span style="display:block;width:16px;height:${height}px;border-radius:6px 6px 2px 2px;background:${ACCOUNT_META[key].color}"></span>
+      </div>`;
+    }).join('');
+    const shortDay = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short' }).format(new Date(day + 'T12:00:00+05:30'));
+    return `<button type="button" data-community-date="${day}" title="${prettyDay(day)} ke posts dekho" style="flex:1;min-width:42px;border:1px solid ${selectedDate === day ? 'var(--accent)' : 'transparent'};background:${selectedDate === day ? 'var(--surface-muted, rgba(127,127,127,.12))' : 'transparent'};border-radius:12px;padding:8px 2px 6px;cursor:pointer;color:inherit">
+      <span style="display:flex;align-items:flex-end;justify-content:center;gap:4px;height:158px">${bars}</span>
+      <span style="display:block;margin-top:7px;font-size:11px;color:var(--muted);white-space:nowrap">${shortDay}</span>
+    </button>`;
+  }).join('');
+  return `<div class="card reveal" style="margin-top:16px">
+    <div class="hero-top"><h3>📊 Date-wise graph — ${metricLabel}</h3><span class="pill">Last 14 days</span></div>
+    <p class="note">Har date ke neeche dono channels ke alag bars hain. Kisi date par click karte hi neeche sirf usi date ke posts dikhenge.</p>
+    <div style="overflow-x:auto;padding-bottom:4px"><div style="display:flex;align-items:flex-end;gap:2px;min-width:640px;margin-top:10px">${columns}</div></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">${keys.map((key) => `<span style="font-size:12.5px;color:var(--muted)"><span style="color:${ACCOUNT_META[key].color}">■</span> ${esc(ACCOUNT_META[key].name)} ${esc(ACCOUNT_META[key].handle)}</span>`).join('')}</div>
+  </div>`;
+}
 function renderCommunity(el) {
   const keys = ['yt_enjoy', 'yt_hindi'];
+  const st = uiState.community;
   const all = communityPosts();
   const days = [...new Set(all.map((p) => dayKey(p.publishedAt)).filter(Boolean))].sort().reverse();
-  const undated = all.filter((p) => !dayKey(p.publishedAt));
-  const daySections = days.map((day) => {
-    const dayPosts = all.filter((p) => dayKey(p.publishedAt) === day);
-    const summaryRows = keys.map((k) => {
+  if (st.date !== 'all' && !days.includes(st.date)) st.date = 'all';
+  if (!keys.includes(st.channel)) st.channel = 'all';
+  if (!['posts', 'likes', 'comments', 'totalVotes'].includes(st.metric)) st.metric = 'posts';
+  const visibleKeys = st.channel === 'all' ? keys : [st.channel];
+  const filtered = all.filter((post) =>
+    (st.date === 'all' || dayKey(post.publishedAt) === st.date) &&
+    (st.channel === 'all' || post.accountKey === st.channel));
+  const visibleDays = st.date === 'all' ? days : [st.date];
+  const undated = st.date === 'all' ? filtered.filter((p) => !dayKey(p.publishedAt)) : [];
+  const daySections = visibleDays.map((day) => {
+    const dayPosts = filtered.filter((p) => dayKey(p.publishedAt) === day);
+    if (!dayPosts.length) return '';
+    const summaryRows = visibleKeys.map((k) => {
       const posts = dayPosts.filter((p) => p.accountKey === k);
       return `<tr><td>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</td><td>${posts.length}</td><td>${fmt(communitySum(posts, 'likes'))}</td><td>${fmt(communitySum(posts, 'comments'))}</td><td>${fmt(communitySum(posts, 'totalVotes'))}</td></tr>`;
     }).join('');
     return `<div class="section">
-      <div class="section-head"><h2>📅 ${prettyDay(day)}</h2><span class="hint">${dayPosts.length} community posts</span></div>
+      <div class="section-head"><h2>📅 ${prettyDay(day)}</h2><span class="hint">${dayPosts.length} community posts upload hue</span></div>
       <div class="card reveal"><div class="tscroll"><table class="cmp">
         <tr><th>Channel</th><th>Posts</th><th>Likes</th><th>Comments</th><th>Votes</th></tr>
         ${summaryRows}
@@ -949,19 +991,44 @@ function renderCommunity(el) {
       ${dayPosts.map(communityPostCard).join('')}
     </div>`;
   }).join('');
+  const metricButtons = [['posts', 'Posts'], ['likes', 'Likes'], ['comments', 'Comments'], ['totalVotes', 'Votes']]
+    .map(([metric, label]) => `<button type="button" data-community-metric="${metric}" class="${st.metric === metric ? 'on' : ''}">${label}</button>`).join('');
   el.innerHTML = `
     <div class="card reveal">
       <div class="hero-top"><h3>🗳️ Community Posts</h3><span class="pill live"><span class="pulse-dot"></span>Har 2 ghante</span></div>
-      <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:6px">Enjoy Multi Games aur Hindi Studio dono YouTube channels ke community image polls. Har post day-wise dikhega — topic, options ki pics, likes, comments aur votes ke saath. Jo count YouTube public page par nahi deta, wahan honest “—” dikhega.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:6px">Enjoy Multi Games aur Hindi Studio dono YouTube channels ke community image polls. Date filter se kisi bhi date ke uploads aur har post ki poori information dekho — topic, options ki pics, likes, comments aur votes ke saath.</p>
+      <div class="controls" style="margin-top:14px">
+        <label class="flab">📅 Date filter
+          <select id="communityDate">
+            <option value="all" ${st.date === 'all' ? 'selected' : ''}>Sab dates (${all.length} posts)</option>
+            ${days.map((day) => `<option value="${day}" ${st.date === day ? 'selected' : ''}>${prettyDay(day)} — ${all.filter((p) => dayKey(p.publishedAt) === day).length} posts</option>`).join('')}
+          </select>
+        </label>
+        <label class="flab">▶ Channel
+          <select id="communityChannel">
+            <option value="all" ${st.channel === 'all' ? 'selected' : ''}>Dono channels</option>
+            ${keys.map((k) => `<option value="${k}" ${st.channel === k ? 'selected' : ''}>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</option>`).join('')}
+          </select>
+        </label>
+        <div class="flab">📊 Graph metric<div class="seg" id="communityMetric">${metricButtons}</div></div>
+      </div>
+      <p class="note" style="margin-top:12px">${st.date === 'all' ? 'Sab dates ke posts dikh rahe hain.' : `<b style="color:var(--text)">${prettyDay(st.date)}</b> par kul <b style="color:var(--text)">${filtered.length} posts</b> upload hue${st.channel === 'all' ? ' (dono channels milakar filter result; channel-wise count neeche alag hai)' : ''}.`}</p>
       <div class="kpis" style="margin-top:14px">
-        ${keys.map((k) => {
-          const posts = communityPosts(k);
-          return `<div class="kpi"><div class="v">${posts.length}</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} — posts • ❤️ ${fmt(communitySum(posts, 'likes'))} • 💬 ${fmt(communitySum(posts, 'comments'))}</div></div>`;
+        ${visibleKeys.map((k) => {
+          const posts = filtered.filter((p) => p.accountKey === k);
+          return `<div class="kpi"><div class="v">${posts.length}</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} — posts • ❤️ ${fmt(communitySum(posts, 'likes'))} • 💬 ${fmt(communitySum(posts, 'comments'))} • 🗳️ ${fmt(communitySum(posts, 'totalVotes'))}</div></div>`;
         }).join('')}
       </div>
     </div>
-    ${all.length ? daySections : '<div class="empty" style="margin-top:16px">Abhi koi community post tracked nahi hai.</div>'}
+    ${all.length ? communityGraphHtml(all, visibleKeys, st.metric, st.date) : ''}
+    ${filtered.length ? daySections : '<div class="empty" style="margin-top:16px">Is date/channel filter me koi community post nahi hai.</div>'}
     ${undated.length ? `<div class="section"><div class="section-head"><h2>🕒 Date recorded nahi</h2><span class="hint">${undated.length} posts</span></div>${undated.map(communityPostCard).join('')}</div>` : ''}`;
+  const dateSelect = $('#communityDate', el);
+  if (dateSelect) dateSelect.onchange = (e) => { uiState.community.date = e.target.value; render(); };
+  const channelSelect = $('#communityChannel', el);
+  if (channelSelect) channelSelect.onchange = (e) => { uiState.community.channel = e.target.value; render(); };
+  $$('[data-community-metric]', el).forEach((b) => (b.onclick = () => { uiState.community.metric = b.dataset.communityMetric; render(); }));
+  $$('[data-community-date]', el).forEach((b) => (b.onclick = () => { uiState.community.date = b.dataset.communityDate; render(); }));
   postRender(el);
 }
 

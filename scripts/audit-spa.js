@@ -235,10 +235,23 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   const communityPosts = payload.communityPosts || [];
   check('page title = Community Posts', doc.querySelector('#pageTitle').textContent === 'Community Posts');
   check('community summary: schedule + per-channel counts', v.includes('Har 2 ghante') && v.includes('@enjoy_multi_games') && v.includes('@Hindi_Studio_00'));
+  check('community date + channel filters present', !!doc.querySelector('#communityDate') && !!doc.querySelector('#communityChannel'));
+  check('community date-wise graph present', v.includes('Date-wise graph') && doc.querySelectorAll('[data-community-date]').length === 14);
   if (communityPosts.length) {
     check('community day-wise section + likes/comments table', v.includes('📅') && v.includes('<th>Likes</th>') && v.includes('<th>Comments</th>'));
     check('community post cards with YouTube links', v.includes('YouTube par post kholo') && v.includes('youtube.com/post/'));
     check('community poll options rendered', communityPosts.some((post) => (post.options || []).length && v.includes(post.options[0].text)));
+    const datedPost = communityPosts.find((post) => dayKeyOf(post.publishedAt));
+    if (datedPost) {
+      const selectedDay = dayKeyOf(datedPost.publishedAt);
+      const expectedCount = communityPosts.filter((post) => dayKeyOf(post.publishedAt) === selectedDay).length;
+      setVal(doc.querySelector('#communityDate'), selectedDay);
+      await sleep(350);
+      v = viewHtml();
+      check('community date filter shows only selected date posts', v.includes(expectedCount + ' community posts upload hue') && doc.querySelector('#communityDate').value === selectedDay);
+      setVal(doc.querySelector('#communityDate'), 'all');
+      await sleep(350);
+    }
   } else {
     check('community honest empty state', v.includes('Abhi koi community post tracked nahi hai'));
   }
