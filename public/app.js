@@ -400,7 +400,7 @@ function deltaHtml(cur, prev) {
 /* ---------------- GTA — MasterNGTA pipeline ----------------
  * A video counts as GTA when its title contains "gta" (case-insensitive),
  * matching seriesOf(). Fed only by the /api/data payload. */
-function isGta(v) { return String(v.title || '').toLowerCase().includes('gta'); }
+function isGta(v) { return String(v.title || '').toLowerCase().includes('gta 5'); }
 function gtaVideos(key) { return (DATA.videos || []).filter((v) => isGta(v) && (!key || v.accountKey === key)); }
 
 /* GTA box on Home — shares one row with the Panchayat box, right after the
