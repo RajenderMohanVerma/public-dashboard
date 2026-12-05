@@ -12,6 +12,7 @@ const { collect } = require('../lib/collector');
     collectedAt: snap.collectedAt,
     accounts: snap.accounts,
     videos: snap.videos,
+    communityPosts: snap.communityPosts || [],
     history: [{ collectedAt: snap.collectedAt, accounts: {} }],
   };
   const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
@@ -29,9 +30,10 @@ const { collect } = require('../lib/collector');
   assert(v.includes('Enjoy Multi Games') && v.includes('Hindi Studio'), 'home shows both channel names');
   assert(v.includes('113') || v.includes('Subscribers'), 'home shows subscriber stats');
   assert(v.includes('Naye uploads'), 'home shows naye uploads section');
+  assert(v.includes('Community Posts page kholo'), 'home last me community posts button');
   console.log('page home       OK (' + v.length + ' chars)');
 
-  for (const p of ['youtube', 'instagram', 'panchayat', 'gta', 'daywise', 'charts', 'hafta', 'goals', 'library', 'compare']) {
+  for (const p of ['youtube', 'instagram', 'panchayat', 'gta', 'community', 'daywise', 'charts', 'hafta', 'goals', 'library', 'compare']) {
     window.location.hash = p;
     window.dispatchEvent(new window.Event('hashchange'));
     await new Promise((r) => setTimeout(r, 60));

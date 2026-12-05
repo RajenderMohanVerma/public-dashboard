@@ -16,6 +16,7 @@ const PAGES = [
   { id: 'instagram', label: 'Instagram', icon: '📸', title: 'Instagram', sub: 'Dono Instagram accounts — detail ke liye account kholo' },
   { id: 'panchayat', label: 'Panchayat', icon: '🎬', title: 'Panchayat Web Series', sub: 'Panchayat Season 5 clips — har part, har account, upload time ke saath' },
   { id: 'gta', label: 'GTA', icon: '🚗', title: 'GTA — MasterNGTA', sub: 'MasterNGTA GTA clips — har part, har account, upload time ke saath' },
+  { id: 'community', label: 'Community Posts', icon: '🗳️', title: 'Community Posts', sub: 'Dono YouTube channels ke community polls — day-wise, likes aur comments ke saath' },
   { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads aur views — per account' },
   { id: 'pooradekho', label: 'Poora Dekho', icon: '👀', title: 'Poora Dekho', sub: 'Abhi latest + saari pipelines ka schedule aur aaj ka status' },
   { id: 'charts', label: 'Top Charts', icon: '🏆', title: 'Top Charts', sub: 'Best uploads ki ranking — asli public counts se' },
@@ -434,6 +435,34 @@ function panchayatBox() {
   </div>`;
 }
 
+/* ---------------- Community Posts (YouTube image polls) ---------------- */
+function communityPosts(key) {
+  return (DATA.communityPosts || [])
+    .filter((p) => !key || p.accountKey === key)
+    .slice()
+    .sort((a, b) => new Date(b.publishedAt || b.lastSeenAt || 0) - new Date(a.publishedAt || a.lastSeenAt || 0));
+}
+function communitySum(posts, metric) {
+  const known = posts.filter((p) => isNum(p[metric]));
+  if (!known.length) return null;
+  return known.reduce((sum, p) => sum + p[metric], 0);
+}
+function communityBox() {
+  const keys = ['yt_enjoy', 'yt_hindi'];
+  const latest = communityPosts()[0] || null;
+  return `<div class="card reveal" style="margin-top:18px">
+    <div class="hero-top"><h3>🗳️ Community Posts</h3><span class="pill live">Har 2 ghante</span></div>
+    <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:4px">Dono YouTube channels par naye random-topic image polls — har option ke saath usi ki alag pic. Day-wise saari information, likes aur comments andar dikhenge.</p>
+    ${keys.map((k) => {
+      const posts = communityPosts(k);
+      const todayPosts = posts.filter((p) => dayKey(p.publishedAt) === todayKey(0));
+      return `<div class="rec-row"><span>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</span><b>${posts.length} posts • aaj ${todayPosts.length} • ❤️ ${fmt(communitySum(posts, 'likes'))} likes • 💬 ${fmt(communitySum(posts, 'comments'))} comments</b></div>`;
+    }).join('')}
+    ${latest ? `<p class="note">Latest post: <b style="color:var(--text)">${esc(latest.topic || 'Community post')}</b> — ${esc(ACCOUNT_META[latest.accountKey].name)}, ${prettyDay(dayKey(latest.publishedAt))}, ${fmtTimeIST(latest.publishedAt)} IST</p>` : '<p class="note">Abhi koi community post tracked nahi hai.</p>'}
+    <div style="margin-top:13px"><button class="btn" data-goto="community">Community Posts page kholo →</button></div>
+  </div>`;
+}
+
 function smartInsights() {
   const rows = [];
   const todayVids = (DATA.videos || []).filter((v) => dayKey(v.publishedAt) === todayKey(0));
@@ -498,7 +527,8 @@ function renderHome(el) {
     <div class="section">
       <div class="section-head"><h2>🆕 Naye uploads — chaaron accounts, ek saath</h2><span class="hint">Latest first • har upload apne account ke saath labelled</span></div>
       ${newUploads.length ? `<div class="vlist">${newUploads.map((v) => videoRow(v)).join('')}</div>` : '<div class="empty">No uploads tracked yet.</div>'}
-    </div>`;
+    </div>
+    ${communityBox()}`;
   $$('[data-goto]', el).forEach((b) => (b.onclick = () => { page = b.dataset.goto; location.hash = page; render(); window.scrollTo({ top: 0 }); }));
   wireTop3(el);
   postRender(el);
@@ -866,6 +896,72 @@ function renderGta(el) {
         : '<div class="empty" style="margin-top:14px">Abhi koi GTA upload tracked nahi hai.</div>'}
     </div>
     ${sections}`;
+  postRender(el);
+}
+
+/* ---------------- COMMUNITY POSTS PAGE (day-wise) ---------------- */
+function communityOptionHtml(option) {
+  const voteBits = [];
+  if (isNum(option.votes)) voteBits.push(fmt(option.votes) + ' votes');
+  if (isNum(option.votePercentage)) voteBits.push(fmt(option.votePercentage) + '%');
+  else if (isNum(option.voteRatio)) voteBits.push(Math.round(option.voteRatio * 100) + '%');
+  return `<div style="min-width:0">
+    ${option.image ? `<img src="${esc(option.image)}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block"/>` : ''}
+    <div style="font-weight:700;margin-top:8px;line-height:1.35">${esc(option.text)}</div>
+    ${voteBits.length ? `<div class="note">${voteBits.join(' • ')}</div>` : ''}
+  </div>`;
+}
+function communityPostCard(post) {
+  const meta = ACCOUNT_META[post.accountKey] || { name: post.accountKey, handle: '' };
+  const options = Array.isArray(post.options) ? post.options : [];
+  return `<div class="card reveal" style="margin-top:14px">
+    <div class="hero-top"><h3>${esc(post.topic || 'Community post')}</h3><span class="pill yt">▶ ${esc(meta.name)}</span></div>
+    <p class="note">${esc(meta.handle)} • ${post.publishedAt ? prettyDay(dayKey(post.publishedAt)) + ' • ' + fmtTimeIST(post.publishedAt) + ' IST' : esc(post.publishedText || 'Time recorded nahi')}</p>
+    ${post.text ? `<p style="color:var(--muted);font-size:14px;line-height:1.65;margin-top:8px">${esc(post.text).replace(/\n/g, '<br/>')}</p>` : ''}
+    ${post.image ? `<img src="${esc(post.image)}" alt="" loading="lazy" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-top:14px;display:block"/>` : ''}
+    ${options.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:16px">${options.map(communityOptionHtml).join('')}</div>` : ''}
+    <div class="kpis" style="margin-top:16px">
+      <div class="kpi"><div class="v">❤️ ${fmt(post.likes)}</div><div class="l">Likes</div></div>
+      <div class="kpi"><div class="v">💬 ${fmt(post.comments)}</div><div class="l">Comments</div></div>
+      <div class="kpi"><div class="v">🗳️ ${fmt(post.totalVotes)}</div><div class="l">Total votes</div></div>
+      <div class="kpi"><div class="v">${options.length || '—'}</div><div class="l">Poll options</div></div>
+    </div>
+    <div style="margin-top:14px"><a class="btn" href="${esc(post.link)}" target="_blank" rel="noopener">YouTube par post kholo →</a></div>
+  </div>`;
+}
+function renderCommunity(el) {
+  const keys = ['yt_enjoy', 'yt_hindi'];
+  const all = communityPosts();
+  const days = [...new Set(all.map((p) => dayKey(p.publishedAt)).filter(Boolean))].sort().reverse();
+  const undated = all.filter((p) => !dayKey(p.publishedAt));
+  const daySections = days.map((day) => {
+    const dayPosts = all.filter((p) => dayKey(p.publishedAt) === day);
+    const summaryRows = keys.map((k) => {
+      const posts = dayPosts.filter((p) => p.accountKey === k);
+      return `<tr><td>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</td><td>${posts.length}</td><td>${fmt(communitySum(posts, 'likes'))}</td><td>${fmt(communitySum(posts, 'comments'))}</td><td>${fmt(communitySum(posts, 'totalVotes'))}</td></tr>`;
+    }).join('');
+    return `<div class="section">
+      <div class="section-head"><h2>📅 ${prettyDay(day)}</h2><span class="hint">${dayPosts.length} community posts</span></div>
+      <div class="card reveal"><div class="tscroll"><table class="cmp">
+        <tr><th>Channel</th><th>Posts</th><th>Likes</th><th>Comments</th><th>Votes</th></tr>
+        ${summaryRows}
+      </table></div></div>
+      ${dayPosts.map(communityPostCard).join('')}
+    </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="card reveal">
+      <div class="hero-top"><h3>🗳️ Community Posts</h3><span class="pill live"><span class="pulse-dot"></span>Har 2 ghante</span></div>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:6px">Enjoy Multi Games aur Hindi Studio dono YouTube channels ke community image polls. Har post day-wise dikhega — topic, options ki pics, likes, comments aur votes ke saath. Jo count YouTube public page par nahi deta, wahan honest “—” dikhega.</p>
+      <div class="kpis" style="margin-top:14px">
+        ${keys.map((k) => {
+          const posts = communityPosts(k);
+          return `<div class="kpi"><div class="v">${posts.length}</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} — posts • ❤️ ${fmt(communitySum(posts, 'likes'))} • 💬 ${fmt(communitySum(posts, 'comments'))}</div></div>`;
+        }).join('')}
+      </div>
+    </div>
+    ${all.length ? daySections : '<div class="empty" style="margin-top:16px">Abhi koi community post tracked nahi hai.</div>'}
+    ${undated.length ? `<div class="section"><div class="section-head"><h2>🕒 Date recorded nahi</h2><span class="hint">${undated.length} posts</span></div>${undated.map(communityPostCard).join('')}</div>` : ''}`;
   postRender(el);
 }
 
@@ -1309,6 +1405,7 @@ const RENDERERS = {
   instagram: (el) => platformPage(el, 'instagram'),
   panchayat: renderPanchayat,
   gta: renderGta,
+  community: renderCommunity,
   daywise: renderDaywise,
   pooradekho: renderPooraDekho,
   charts: renderCharts,

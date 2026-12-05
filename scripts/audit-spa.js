@@ -85,7 +85,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   const rows = (h) => (h.match(/vrow/g) || []).length;
 
   /* ---------- shell ---------- */
-  check('sidebar has 15 pages', doc.querySelectorAll('#sideNav .nav-item').length === 15, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
+  check('sidebar has 16 pages', doc.querySelectorAll('#sideNav .nav-item').length === 16, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
   check('bottom nav has exactly 4 tabs', doc.querySelectorAll('#bottomNav .nav-item').length === 4, 'got ' + doc.querySelectorAll('#bottomNav .nav-item').length);
   const bottomLabels = [...doc.querySelectorAll('#bottomNav .nav-item')].map((b) => b.textContent.trim());
   check('bottom tabs = Home/YouTube/Instagram/Day-wise', ['Home', 'YouTube', 'Instagram', 'Day-wise'].every((l) => bottomLabels.some((x) => x.includes(l))), bottomLabels.join('|'));
@@ -150,6 +150,14 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   if (gtaBtn) {
     gtaBtn.click(); await sleep(300);
     check('GTA button opens the GTA page', doc.querySelector('#pageTitle').textContent === 'GTA — MasterNGTA');
+    await goto('home');
+  }
+  check('Community Posts box + button at last on home', v.includes('Community Posts page kholo') && v.indexOf('Community Posts page kholo') > v.indexOf('Naye uploads'));
+  const communityBtn = view().querySelector('[data-goto="community"]');
+  check('Community Posts button exists', !!communityBtn);
+  if (communityBtn) {
+    communityBtn.click(); await sleep(300);
+    check('Community Posts button opens the Community Posts page', doc.querySelector('#pageTitle').textContent === 'Community Posts');
     await goto('home');
   }
   check('Smart Insights strip on home', v.includes('Smart Insights'));
@@ -219,6 +227,20 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
     if (igGta.length) check('IG sections carry honest views note', v.includes('per-Reel views public nahi deta'));
   } else {
     check('honest empty state in all 4 account sections', (v.match(/Abhi is account par koi GTA upload nahi hua/g) || []).length === 4);
+  }
+
+  /* ---------- community posts ---------- */
+  await goto('community');
+  v = viewHtml();
+  const communityPosts = payload.communityPosts || [];
+  check('page title = Community Posts', doc.querySelector('#pageTitle').textContent === 'Community Posts');
+  check('community summary: schedule + per-channel counts', v.includes('Har 2 ghante') && v.includes('@enjoy_multi_games') && v.includes('@Hindi_Studio_00'));
+  if (communityPosts.length) {
+    check('community day-wise section + likes/comments table', v.includes('📅') && v.includes('<th>Likes</th>') && v.includes('<th>Comments</th>'));
+    check('community post cards with YouTube links', v.includes('YouTube par post kholo') && v.includes('youtube.com/post/'));
+    check('community poll options rendered', communityPosts.some((post) => (post.options || []).length && v.includes(post.options[0].text)));
+  } else {
+    check('community honest empty state', v.includes('Abhi koi community post tracked nahi hai'));
   }
 
   /* ---------- daywise ---------- */

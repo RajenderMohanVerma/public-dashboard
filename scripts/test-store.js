@@ -8,7 +8,7 @@ const assert = require('assert');
 const path = require('path');
 
 // ---- in-memory fake pg ----
-const state = { snapshots: [], videos: new Map() };
+const state = { snapshots: [], videos: new Map(), communityPosts: new Map() };
 
 class FakePool {
   on() {}
@@ -36,6 +36,25 @@ class FakePool {
       };
       state.videos.set(video_id, row);
       return { rows: [] };
+    }
+    if (/^INSERT INTO community_posts/i.test(sql)) {
+      const [post_id, account, platform, topic, text, options, total_votes,
+        likes, comments, image, url, published_at, published_text, ts] = params;
+      const prev = state.communityPosts.get(post_id);
+      state.communityPosts.set(post_id, {
+        post_id, account, platform, topic, text,
+        options: JSON.parse(options), total_votes, likes, comments, image, url,
+        published_at: prev && prev.published_at ? prev.published_at : (published_at ? new Date(published_at) : null),
+        published_text,
+        first_seen_at: prev ? prev.first_seen_at : ts,
+        last_seen_at: ts,
+        updated_at: ts,
+      });
+      return { rows: [] };
+    }
+    if (/^SELECT .* FROM community_posts/i.test(sql)) {
+      const rows = [...state.communityPosts.values()].sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
+      return { rows };
     }
     if (/^SELECT .* FROM snapshots/i.test(sql) && /ORDER BY collected_at DESC/i.test(sql)) {
       const sorted = state.snapshots.slice()
@@ -83,17 +102,25 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
     videos: [
       { id: 'youtube:aaa', accountKey: 'yt_enjoy', platform: 'youtube', videoId: 'aaa', title: 'T1', link: 'https://x', publishedAt: new Date().toISOString(), views: 10, likes: null, comments: null, thumbnail: '', kind: 'short' },
     ],
+    communityPosts: [
+      { postId: 'post1', accountKey: 'yt_enjoy', platform: 'youtube', topic: 'Banana Poll', text: 'Banana?', options: [{ text: 'Peela Banana', image: null, votes: null, votePercentage: 50 }], totalVotes: 20, likes: 12, comments: 3, image: null, link: 'https://www.youtube.com/post/post1', publishedAt: new Date().toISOString(), publishedText: '1 hour ago' },
+    ],
   };
   await store.saveSnapshot(snap1);
   // second run: appends history, upserts same video with new views
   const snap2 = JSON.parse(JSON.stringify(snap1));
   snap2.collectedAt = new Date(Date.now() + 1000).toISOString();
   snap2.videos[0].views = 42;
+  snap2.communityPosts[0].likes = 15;
+  snap2.communityPosts[0].comments = 4;
   await store.saveSnapshot(snap2);
 
   assert.strictEqual(state.snapshots.length, 2, 'history must APPEND (2 snapshots)');
   assert.strictEqual(state.videos.size, 1, 'video upsert must not duplicate');
   assert.strictEqual(state.videos.get('youtube:aaa').views, 42, 'views must update');
+  assert.strictEqual(state.communityPosts.size, 1, 'community post upsert must not duplicate');
+  assert.strictEqual(state.communityPosts.get('post1').likes, 15, 'community likes must update');
+  assert.strictEqual(state.communityPosts.get('post1').comments, 4, 'community comments must update');
 
   const payload = await store.getPayload();
   assert.strictEqual(payload.videos.length, 1);
@@ -103,6 +130,10 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
   assert.strictEqual(payload.videos[0].link, 'https://x');
   assert.strictEqual(payload.history.length, 2);
   assert.strictEqual(payload.accounts.yt_enjoy.followers, 100);
+  assert.strictEqual(payload.communityPosts.length, 1);
+  assert.strictEqual(payload.communityPosts[0].topic, 'Banana Poll');
+  assert.strictEqual(payload.communityPosts[0].likes, 15);
+  assert.strictEqual(payload.communityPosts[0].comments, 4);
   console.log('store.js (pg): append-history + video-upsert + payload  OK');
 
   // /api/data with a fresh snapshot -> no collection, returns payload.

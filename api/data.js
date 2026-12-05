@@ -20,7 +20,9 @@ let collecting = null; // de-dupe concurrent refreshes in the same instance
 async function refreshIfStale() {
   const latest = await store.getLatestSnapshot();
   const age = latest ? Date.now() - new Date(latest.collectedAt).getTime() : Infinity;
-  if (latest && age < STALE_MS) return;
+  const communityNotCollectedYet = latest && latest.accounts && latest.accounts.yt_enjoy &&
+    latest.accounts.yt_enjoy.communityPostsCount == null;
+  if (latest && age < STALE_MS && !communityNotCollectedYet) return;
   if (!collecting) {
     collecting = (async () => {
       const snapshot = await collect(latest);
@@ -43,6 +45,7 @@ module.exports = async (req, res) => {
         accounts: {},
         videos: [],
         history: [],
+        communityPosts: [],
       });
       return;
     }
@@ -58,6 +61,7 @@ module.exports = async (req, res) => {
       accounts: {},
       videos: [],
       history: [],
+      communityPosts: [],
     });
   }
 };

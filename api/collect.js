@@ -34,6 +34,7 @@ module.exports = async (req, res) => {
     res.status(200).json({
       collectedAt: snapshot.collectedAt,
       videosFetched: snapshot.videos.length,
+      communityPostsFetched: (snapshot.communityPosts || []).length,
       accounts: summary,
     });
   } catch (e) {
