@@ -85,7 +85,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   const rows = (h) => (h.match(/vrow/g) || []).length;
 
   /* ---------- shell ---------- */
-  check('sidebar has 16 pages', doc.querySelectorAll('#sideNav .nav-item').length === 16, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
+  check('sidebar has 20 pages', doc.querySelectorAll('#sideNav .nav-item').length === 20, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
   check('mobile responsive CSS breakpoints present', css.includes('@media (max-width:760px)') && css.includes('@media (max-width:430px)') && css.includes('.community-graph'));
   check('bottom nav has exactly 4 tabs', doc.querySelectorAll('#bottomNav .nav-item').length === 4, 'got ' + doc.querySelectorAll('#bottomNav .nav-item').length);
   const bottomLabels = [...doc.querySelectorAll('#bottomNav .nav-item')].map((b) => b.textContent.trim());
@@ -99,70 +99,63 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
     /font-variant-numeric:tabular-nums/.test(css) && /:focus-visible/.test(css) && /\.tscroll/.test(css));
   check('mobile refresh button exists (sidebar hidden on mobile)', !!doc.querySelector('#refreshBtnM'));
 
-  /* ---------- home ---------- */
+  /* ---------- home: buttons only (2026-12-05 spec) ---------- */
   currentPage = 'home';
-  await sleep(1500); // counters settle
+  await sleep(600);
   let v = viewHtml();
-  check('navigation tiles on top (12)', (v.match(/nav-tile/g) || []).length >= 12, 'tiles=' + (v.match(/nav-tile/g) || []).length);
-  check('hero "aaj ka haal" + LIVE badge', v.includes('aaj ka haal') && v.includes('LIVE'));
-  check('hero full date with weekday', /(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/.test(v));
-  check('"Aaj ka progress" card with per-account rows', v.includes('Aaj ka progress') && (v.match(/prog-row/g) || []).length === 4);
-  check('4 account cards', (v.match(/acct-head/g) || []).length === 4);
-  check('big subscribers number animated to ' + payload.accounts.yt_enjoy.followers, v.includes(String(payload.accounts.yt_enjoy.followers)));
-  check('Enjoy total views ' + fmtIN(payload.accounts.yt_enjoy.totalViews), v.includes(fmtIN(payload.accounts.yt_enjoy.totalViews)));
-  check('streak on home = computed ' + expectedStreak + ' days', v.includes('Streak: ' + expectedStreak + ' day'), 'expected streak ' + expectedStreak);
-  if (WITH_SEED) {
-    check('SEED: streak >= private dashboard (11 days)', expectedStreak >= 11, 'streak=' + expectedStreak);
-    const igLikes = (payload.videos || []).filter((x) => x.accountKey === 'ig_enjoy' && typeof x.likes === 'number').reduce((s, x) => s + x.likes, 0);
-    check('SEED: IG card shows tracked likes total ' + fmtIN(igLikes), v.includes('Likes (tracked uploads)') && v.includes(fmtIN(igLikes)));
-    // Followers delta for yt_enjoy derived from the payload's own recorded
-    // history (newest snapshot vs newest snapshot of an earlier day). The
-    // original hard-coded "+30" described the 3 Dec capture (85 -> 115);
-    // the channel kept growing afterwards, so the expectation is computed.
-    const ytHist = (payload.history || []).filter((h) => h.accounts && h.accounts.yt_enjoy && typeof h.accounts.yt_enjoy.followers === 'number')
-      .slice().sort((a, b) => new Date(a.collectedAt) - new Date(b.collectedAt));
-    let expDelta = null;
-    if (ytHist.length >= 2) {
-      const lastH = ytHist[ytHist.length - 1], lastDay = dayKeyOf(lastH.collectedAt);
-      for (let i = ytHist.length - 2; i >= 0; i--) { if (dayKeyOf(ytHist[i].collectedAt) !== lastDay) { expDelta = lastH.accounts.yt_enjoy.followers - ytHist[i].accounts.yt_enjoy.followers; break; } }
+  const homeBtns = [...view().querySelectorAll('.home-grid .home-box')];
+  const homeIds = homeBtns.map((b) => b.dataset.goto);
+  check('home: top single Total button first', homeIds[0] === 'totals', homeIds.join(','));
+  check('home: 4 account boxes after Total', JSON.stringify(homeIds.slice(1, 5)) === JSON.stringify(['acct-yt_enjoy', 'acct-yt_hindi', 'acct-ig_enjoy', 'acct-ig_hindi']), homeIds.join(','));
+  check('home: Day-wise 5th, Next Day 6th, playlists 7th/8th', JSON.stringify(homeIds.slice(5, 9)) === JSON.stringify(['daywise', 'nextday', 'playlists-enjoy', 'playlists-hindi']), homeIds.join(','));
+  const smallBtns = [...view().querySelectorAll('.home-small .home-box')];
+  const smallIds = smallBtns.map((b) => b.dataset.goto);
+  check('home: small boxes 3-per-line set incl Community/GTA/Panchayat, Settings last',
+    JSON.stringify(smallIds) === JSON.stringify(['charts', 'hafta', 'goals', 'library', 'compare', 'alerts', 'planner', 'community', 'gta', 'panchayat', 'pooradekho', 'settings']), smallIds.join(','));
+  check('home: NO information/cards/numbers sections', !v.includes('acct-head') && !v.includes('aaj ka haal') && !v.includes('Naye uploads') && !v.includes('Smart Insights') && !v.includes('kpi'));
+  check('home: Hindi handle only @Hindi_Studio_00', v.includes('@Hindi_Studio_00') && !v.includes('hindi_studio_11'));
+  check('CSS: home grid 2-per-line + small 3-per-line + animation',
+    css.includes('.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))') &&
+    css.includes('.home-small{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))') &&
+    css.includes('@keyframes homeBoxIn'));
+  // account box opens that account's own page
+  view().querySelector('[data-goto="acct-yt_enjoy"]').click(); await sleep(500);
+  check('account box opens Enjoy YouTube page', doc.querySelector('#pageTitle').textContent.includes('Enjoy Multi Games') && viewHtml().includes('Top uploads'));
+  check('account page back button = Home', (doc.querySelector('#backBtn') || {}).textContent.includes('Home'));
+  doc.querySelector('#backBtn').click(); await sleep(300);
+  check('back returns home buttons', !!view().querySelector('.home-grid'));
+
+  /* ---------- totals ---------- */
+  await goto('totals', 600);
+  v = viewHtml();
+  check('totals: YouTube + Instagram combined separately', v.includes('YouTube Total') && v.includes('Instagram Total') && v.includes('dono mila ke'));
+  const ytSubs = (payload.accounts.yt_enjoy.followers || 0) + (payload.accounts.yt_hindi.followers || 0);
+  check('totals: YouTube subscribers sum ' + fmtIN(ytSubs), v.includes(fmtIN(ytSubs)));
+  const ytViews = (payload.accounts.yt_enjoy.totalViews || 0) + (payload.accounts.yt_hindi.totalViews || 0);
+  check('totals: YouTube views sum ' + fmtIN(ytViews), v.includes(fmtIN(ytViews)));
+  check('totals: honest note combined only here', v.includes('sirf is page par'));
+
+  /* ---------- next day ---------- */
+  await goto('nextday', 400);
+  v = viewHtml();
+  check('nextday: planned schedule table with IST times', v.includes('Planned schedule') && v.includes('8:33 PM') && v.includes('11:00 AM') && v.includes('Panchayat Season 5') && v.includes('Main Tenu'));
+  check('nextday: honest plan-not-guarantee note', v.includes('guarantee nahi'));
+
+  /* ---------- playlists ---------- */
+  for (const [pg, key] of [['playlists-enjoy', 'yt_enjoy'], ['playlists-hindi', 'yt_hindi']]) {
+    await goto(pg, 500);
+    v = viewHtml();
+    const pls = (payload.playlists || []).filter((x) => x.accountKey === key);
+    if (pls.length) {
+      check(pg + ': all ' + pls.length + ' public playlists listed', pls.every((pl) => v.includes(pl.title.replace(/&/g, '&amp;'))));
+      check(pg + ': per-playlist info KPIs + honest — for likes/pending/scheduled',
+        v.includes('Public videos/Shorts') && v.includes('Playlist views') && v.includes('Pending / waiting') && v.includes('Scheduled'));
+    } else {
+      check(pg + ': honest empty state until collected', v.includes('data collected nahi hai'));
     }
-    check('SEED: followers delta chip (payload-derived, recorded)', expDelta != null && expDelta !== 0 && v.includes((expDelta > 0 ? '+' : '') + fmtIN(expDelta)) && v.includes('pichle record se'), 'expected delta ' + expDelta);
-    check('SEED: library-size payload (>=300 videos)', (payload.videos || []).length >= 300, 'videos=' + (payload.videos || []).length);
   }
-  check('milestone bar on card', v.includes('Next milestone'));
-  check('Top upload on card', v.includes('Top upload'));
-  check('avg views line on card', v.includes('Avg views / upload'));
-  check('IG stale pill honest', v.includes('stale — last known'));
-  const t3 = [...view().querySelectorAll('.top3-btn')][0];
-  check('Top-3 expandable button exists', !!t3);
-  if (t3) { t3.click(); await sleep(200); check('Top-3 expands to 3 ranked rows', !doc.querySelector('#top3-yt_enjoy').hidden && rows(doc.querySelector('#top3-yt_enjoy').innerHTML) === 3); }
-  check('"Naye uploads — chaaron accounts, ek saath" box', v.includes('Naye uploads — chaaron accounts, ek saath') && rows(v) >= 10);
-  check('Panchayat box on home (series + source + slots + progress)', v.includes('Panchayat Web Series') && v.includes('@khush.mod.owner') && v.includes('Parts uploaded:') && v.includes('8:00 AM') && v.includes('6:00 PM'));
-  const panBtn = view().querySelector('[data-goto="panchayat"]');
-  check('Panchayat box button exists', !!panBtn);
-  if (panBtn) {
-    panBtn.click(); await sleep(300);
-    check('Panchayat button opens the Panchayat page', doc.querySelector('#pageTitle').textContent === 'Panchayat Web Series');
-    await goto('home');
-  }
-  check('GTA box on home (pipeline + schedule + counts)', v.includes('GTA — MasterNGTA') && v.includes('@masterngta') && v.includes('8:33 PM') && v.includes('GTA uploads ab tak:'));
-  const gtaBtn = view().querySelector('[data-goto="gta"]');
-  check('GTA box button exists', !!gtaBtn);
-  if (gtaBtn) {
-    gtaBtn.click(); await sleep(300);
-    check('GTA button opens the GTA page', doc.querySelector('#pageTitle').textContent === 'GTA — MasterNGTA');
-    await goto('home');
-  }
-  check('Community Posts box + button at last on home', v.includes('Community Posts page kholo') && v.indexOf('Community Posts page kholo') > v.indexOf('Naye uploads'));
-  const communityBtn = view().querySelector('[data-goto="community"]');
-  check('Community Posts button exists', !!communityBtn);
-  if (communityBtn) {
-    communityBtn.click(); await sleep(300);
-    check('Community Posts button opens the Community Posts page', doc.querySelector('#pageTitle').textContent === 'Community Posts');
-    await goto('home');
-  }
-  check('Smart Insights strip on home', v.includes('Smart Insights'));
-  check('GTA + Panchayat boxes share one row right after the account cards', (() => { const ai = v.indexOf('grid accounts'); const gi = v.indexOf('grid two'); const ni = v.indexOf('Naye uploads'); const row = gi > -1 && ni > gi ? v.slice(gi, ni) : ''; return ai > -1 && gi > ai && ni > gi && row.includes('GTA — MasterNGTA') && row.includes('Panchayat Web Series'); })());
+  check('playlists-hindi handle only @Hindi_Studio_00', !viewHtml().includes('hindi_studio_11'));
+  await goto('home', 300);
 
   /* ---------- youtube ---------- */
   await goto('youtube', 1200);

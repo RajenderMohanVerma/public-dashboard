@@ -22,7 +22,8 @@ async function refreshIfStale() {
   const age = latest ? Date.now() - new Date(latest.collectedAt).getTime() : Infinity;
   const communityNotCollectedYet = latest && latest.accounts && latest.accounts.yt_enjoy &&
     latest.accounts.yt_enjoy.communityPostsCount == null;
-  if (latest && age < STALE_MS && !communityNotCollectedYet) return;
+  const playlistsNotCollectedYet = latest && !(latest.playlists && latest.playlists.length);
+  if (latest && age < STALE_MS && !communityNotCollectedYet && !playlistsNotCollectedYet) return;
   if (!collecting) {
     collecting = (async () => {
       const snapshot = await collect(latest);
@@ -46,6 +47,7 @@ module.exports = async (req, res) => {
         videos: [],
         history: [],
         communityPosts: [],
+        playlists: [],
       });
       return;
     }

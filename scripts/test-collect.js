@@ -17,6 +17,8 @@ const { collect } = require('../lib/collector');
     );
   }
   console.log('\nvideos fetched:', snap.videos.length);
+  console.log('playlists fetched:', (snap.playlists || []).length);
+  for (const pl of snap.playlists || []) console.log(` - [${pl.accountKey}] "${pl.title}" count=${pl.videoCount} views=${pl.views} members=${(pl.videoIds || []).length}`);
   console.log('community posts fetched:', (snap.communityPosts || []).length);
   for (const post of snap.communityPosts || []) {
     console.log(` - [${post.accountKey}] ${post.publishedAt} likes=${post.likes} comments=${post.comments} votes=${post.totalVotes} "${post.topic}" options=${post.options.length}`);

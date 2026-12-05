@@ -2,8 +2,10 @@
 /* Public Accounts Dashboard — a same-to-same (approx) public mirror of
  * Rajender's private Muse "Accounts Dashboard" Space: same pages, same
  * order, same sections and labels, fed by GET /api/data.
- * HARD RULES: per-account numbers only (never combined totals); unavailable
- * metrics are shown as "—", never invented. (The private chat page of the
+ * HARD RULES: per-account numbers everywhere EXCEPT the Totals page, where
+ * Rajender (2026-12-05) explicitly asked for YouTube-both and Instagram-both
+ * combined totals shown separately; unavailable metrics are shown as "—",
+ * never invented. (The private chat page of the
  * Space is intentionally NOT mirrored — it lives only in Rajender's Muse app.)
  */
 const $ = (sel, el) => (el || document).querySelector(sel);
@@ -11,13 +13,17 @@ const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
 const TZ = 'Asia/Kolkata';
 
 const PAGES = [
-  { id: 'home', label: 'Home', icon: '🏠', title: 'Home', sub: "Aaj ka haal — chaaron accounts, har ek alag" },
+  { id: 'home', label: 'Home', icon: '🏠', title: 'Home', sub: 'Sirf buttons — jo chahiye, us par click karo' },
+  { id: 'totals', label: 'Total', icon: '🧮', title: 'Total — YouTube + Instagram', sub: 'YouTube dono channels mila ke aur Instagram dono accounts mila ke — alag-alag' },
   { id: 'youtube', label: 'YouTube', icon: '▶️', title: 'YouTube', sub: 'Dono channels — detail ke liye channel kholo' },
   { id: 'instagram', label: 'Instagram', icon: '📸', title: 'Instagram', sub: 'Dono Instagram accounts — detail ke liye account kholo' },
   { id: 'panchayat', label: 'Panchayat', icon: '🎬', title: 'Panchayat Web Series', sub: 'Panchayat Season 5 clips — har part, har account, upload time ke saath' },
   { id: 'gta', label: 'GTA', icon: '🚗', title: 'GTA — MasterNGTA', sub: 'MasterNGTA GTA clips — har part, har account, upload time ke saath' },
   { id: 'community', label: 'Community Posts', icon: '🗳️', title: 'Community Posts', sub: 'Dono YouTube channels ke community polls — day-wise, impressions, likes aur comments ke saath' },
-  { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads aur views — per account' },
+  { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads, views, subscribers aur followers — per account' },
+  { id: 'nextday', label: 'Next Day', icon: '⏭️', title: 'Next Day — Kal kya upload hoga', sub: 'Kal ke planned uploads — schedule ke hisaab se, video/Shorts ke saath' },
+  { id: 'playlists-enjoy', label: 'Enjoy Playlists', icon: '▶️', title: 'YouTube Enjoy — Playlists', sub: 'Enjoy Multi Games ke saare public playlists — har playlist ki poori information' },
+  { id: 'playlists-hindi', label: 'Hindi Playlists', icon: '▶️', title: 'YouTube Hindi — Playlists', sub: 'Hindi Studio @Hindi_Studio_00 ke saare public playlists — har playlist ki poori information' },
   { id: 'pooradekho', label: 'Poora Dekho', icon: '👀', title: 'Poora Dekho', sub: 'Abhi latest + saari pipelines ka schedule aur aaj ka status' },
   { id: 'charts', label: 'Top Charts', icon: '🏆', title: 'Top Charts', sub: 'Best uploads ki ranking — asli public counts se' },
   { id: 'hafta', label: 'Hafta Report', icon: '📊', title: 'Hafta Report', sub: 'Is hafta vs pichla hafta — per account' },
@@ -29,6 +35,15 @@ const PAGES = [
   { id: 'settings', label: 'Settings', icon: '⚙️', title: 'Settings', sub: 'Theme aur dashboard ki jaankari' },
 ];
 const BOTTOM_TABS = ['home', 'youtube', 'instagram', 'daywise'];
+/* Per-account pages opened from the four homepage account boxes. They are
+ * real pages (hash-routable) but not sidebar items. */
+const EXTRA_PAGES = {
+  'acct-yt_enjoy': { title: 'YouTube — Enjoy Multi Games', sub: '@enjoy_multi_games — poora detail' },
+  'acct-yt_hindi': { title: 'YouTube — Hindi Studio', sub: '@Hindi_Studio_00 — poora detail' },
+  'acct-ig_enjoy': { title: 'Instagram — Enjoy Multi Games', sub: '@enjoy_multi_games — poora detail' },
+  'acct-ig_hindi': { title: 'Instagram — Hindi Studio', sub: '@hindi_studio_0 — poora detail' },
+};
+const isKnownPage = (id) => PAGES.some((p) => p.id === id) || !!EXTRA_PAGES[id];
 
 const ACCOUNT_ORDER = ['yt_enjoy', 'yt_hindi', 'ig_enjoy', 'ig_hindi'];
 const ACCOUNT_META = {
@@ -490,48 +505,175 @@ function smartInsights() {
   return `<div class="card reveal" style="margin-top:18px"><h3>💡 Smart Insights</h3><div style="margin-top:6px">${rows.join('')}</div></div>`;
 }
 
-/* ---------------- HOME (mirror of the Space Home) ---------------- */
+/* ---------------- HOME — sirf buttons (Rajender, 2026-12-05) ----------------
+ * Homepage par koi information/numbers nahi: sabse upar ek bada Total
+ * button, phir har line me do-do box (4 accounts, Day-wise, Next Day,
+ * Enjoy Playlists, Hindi Playlists), last me chhote box ek line me teen.
+ * Har button apna alag page kholta hai; saari information andar hai. */
+function homeBox(id, icon, label, cls, style) {
+  return `<button class="home-box ${cls || ''}" data-goto="${id}" ${style ? `style="${style}"` : ''}>
+    <span class="hb-ic">${icon}</span><span class="hb-lab">${label}</span><span class="hb-arrow">→</span>
+  </button>`;
+}
 function renderHome(el) {
-  const today = todayKey(0);
-  const all = sortedByDate(DATA.videos || []);
-  const newUploads = all.slice(0, 10);
-  const streak = uploadStreak();
-  // Aaj ka progress — per account: today's uploads vs that account's own
-  // average daily uploads over the previous 7 days (labelled honestly).
-  const progRows = ACCOUNT_ORDER.map((k) => {
-    const t = videosOf(k).filter((v) => dayKey(v.publishedAt) === today).length;
-    let prev = 0;
-    for (let i = 1; i <= 7; i++) prev += videosOf(k).filter((v) => dayKey(v.publishedAt) === todayKey(i)).length;
-    const avg = prev / 7;
-    return { k, t, pct: avg > 0 ? Math.round((t / avg) * 100) : null };
-  });
-  const tiles = PAGES.filter((p) => p.id !== 'home');
+  const acctBox = (key, icon) => {
+    const m = ACCOUNT_META[key];
+    return homeBox('acct-' + key, icon, `${m.platform === 'youtube' ? 'YouTube' : 'Instagram'}<br/>${esc(m.name)}<span class="hb-handle">${esc(m.handle)}</span>`, 'hb-acct', `--hb:${m.color}`);
+  };
+  const small = [
+    ['charts', '🏆', 'Top Charts'], ['hafta', '📊', 'Hafta Report'], ['goals', '🎯', 'Goals'],
+    ['library', '🎬', 'Library'], ['compare', '⚖️', 'Compare'], ['alerts', '🔔', 'Alerts'],
+    ['planner', '🚀', 'Growth Planner'], ['community', '🗳️', 'Community Posts'], ['gta', '🚗', 'GTA'],
+    ['panchayat', '🎬', 'Panchayat'], ['pooradekho', '👀', 'Poora Dekho'], ['settings', '⚙️', 'Settings'],
+  ];
   el.innerHTML = `
-    <div class="nav-tiles reveal">${tiles.map((p) => `<button class="nav-tile" data-goto="${p.id}"><span class="ic">${p.icon}</span>${p.label}</button>`).join('')}</div>
-    <div class="card hero reveal">
-      <div class="hero-top">
-        <h3 class="hero-title">📊 Dashboard — aaj ka haal</h3>
-        <span class="pill live"><span class="pulse-dot"></span>LIVE</span>
-      </div>
-      <div class="hero-date">${fullDateIST()}</div>
-      <div class="stat-grid hero-stats" style="margin-top:14px">
-        ${ACCOUNT_ORDER.map((k) => { const a = account(k), m = ACCOUNT_META[k]; return `<div class="stat"><div class="v" ${isNum(a.followers) ? `data-count="${a.followers}"` : ''}>${fmt(a.followers)}</div><div class="l">${esc(m.name)} ${esc(m.handle)} — ${a.platform === 'youtube' ? 'Subscribers' : 'Followers'}</div></div>`; }).join('')}
-      </div>
-      <div class="progress-card">
-        <div class="mile-txt"><span>🔥 <b>Aaj ka progress</b> — har account ke aaj ke uploads, usi ke pichle 7 din ke roz ke average ke mukable</span><span>Streak: ${streak} day${streak === 1 ? '' : 's'}</span></div>
-        ${progRows.map((r) => `<div class="prog-row"><span class="prog-lab">${esc(ACCOUNT_META[r.k].name)} ${esc(ACCOUNT_META[r.k].handle)}</span><div class="mile-bar prog-bar"><div class="mile-fill anim" style="width:${r.pct != null ? Math.min(100, r.pct) : 0}%"></div></div><span class="prog-val">${r.t} uploads${r.pct != null ? ` • ${r.pct}%` : ' • average ke liye data kam hai'}</span></div>`).join('')}
-      </div>
+    <div class="home-grid">
+      ${homeBox('totals', '🧮', 'Total<span class="hb-handle">YouTube dono + Instagram dono — alag-alag</span>', 'hb-total')}
+      ${acctBox('yt_enjoy', '▶️')}
+      ${acctBox('yt_hindi', '▶️')}
+      ${acctBox('ig_enjoy', '📸')}
+      ${acctBox('ig_hindi', '📸')}
+      ${homeBox('daywise', '📅', 'Day-wise Report<span class="hb-handle">Har din kya upload hua</span>', 'hb-acct', '--hb:#22d3ee')}
+      ${homeBox('nextday', '⏭️', 'Next Day<span class="hb-handle">Kal kya upload hone wala hai</span>', 'hb-acct', '--hb:#34d399')}
+      ${homeBox('playlists-enjoy', '▶️', 'YouTube Enjoy Playlists<span class="hb-handle">@enjoy_multi_games ke saare playlists</span>', 'hb-acct', '--hb:#ff4e45')}
+      ${homeBox('playlists-hindi', '▶️', 'YouTube Hindi Playlists<span class="hb-handle">@Hindi_Studio_00 ke saare playlists</span>', 'hb-acct', '--hb:#f59e0b')}
     </div>
-    ${smartInsights()}
-    <div class="grid accounts" style="margin-top:18px">${ACCOUNT_ORDER.map(accountCard).join('')}</div>
-    <div class="grid two" style="margin-top:18px">${gtaBox()}${panchayatBox()}</div>
-    <div class="section">
-      <div class="section-head"><h2>🆕 Naye uploads — chaaron accounts, ek saath</h2><span class="hint">Latest first • har upload apne account ke saath labelled</span></div>
-      ${newUploads.length ? `<div class="vlist">${newUploads.map((v) => videoRow(v)).join('')}</div>` : '<div class="empty">No uploads tracked yet.</div>'}
-    </div>
-    ${communityBox()}`;
+    <div class="home-small">
+      ${small.map(([id, icon, label]) => homeBox(id, icon, label, 'hb-small')).join('')}
+    </div>`;
   $$('[data-goto]', el).forEach((b) => (b.onclick = () => { page = b.dataset.goto; location.hash = page; render(); window.scrollTo({ top: 0 }); }));
-  wireTop3(el);
+  postRender(el);
+}
+
+/* ---------------- TOTAL (combined — sirf is page par) ---------------- */
+function sumKnown(vals) {
+  return vals.every((v) => isNum(v)) ? vals.reduce((a, b) => a + b, 0) : null;
+}
+function renderTotals(el) {
+  const group = (title, icon, keys, followerLabel) => {
+    const followers = sumKnown(keys.map((k) => account(k).followers));
+    const totalViews = sumKnown(keys.map((k) => account(k).totalViews));
+    const uploadsCount = sumKnown(keys.map((k) => account(k).uploadsCount));
+    const tracked = keys.reduce((n, k) => n + videosOf(k).length, 0);
+    const likesParts = keys.map((k) => trackedSum(k, 'likes'));
+    const likes = likesParts.some((v) => v != null) ? likesParts.reduce((a, b) => a + (b || 0), 0) : null;
+    const commentsParts = keys.map((k) => trackedSum(k, 'comments'));
+    const comments = commentsParts.some((v) => v != null) ? commentsParts.reduce((a, b) => a + (b || 0), 0) : null;
+    const trackedViewsParts = keys.map((k) => trackedSum(k, 'views'));
+    const trackedViews = trackedViewsParts.some((v) => v != null) ? trackedViewsParts.reduce((a, b) => a + (b || 0), 0) : null;
+    return `<div class="card reveal">
+      <div class="hero-top"><h3>${icon} ${title}</h3><span class="pill live">Dono mila ke</span></div>
+      <div class="kpis" style="margin-top:12px">
+        <div class="kpi"><div class="v">${fmt(followers)}</div><div class="l">${followerLabel} — dono mila ke</div></div>
+        <div class="kpi"><div class="v">${fmt(totalViews)}</div><div class="l">Total views — dono mila ke</div></div>
+        <div class="kpi"><div class="v">${fmt(trackedViews)}</div><div class="l">Views — tracked uploads par</div></div>
+        <div class="kpi"><div class="v">${fmt(likes)}</div><div class="l">Likes — jahan recorded hai</div></div>
+        <div class="kpi"><div class="v">${fmt(comments)}</div><div class="l">Comments — jahan recorded hai</div></div>
+        <div class="kpi"><div class="v">${uploadsCount != null ? fmt(uploadsCount) : fmt(tracked)}</div><div class="l">${uploadsCount != null ? 'Uploads — dono mila ke' : 'Uploads — tracked ginati'}</div></div>
+      </div>
+      <div style="margin-top:12px">
+        ${keys.map((k) => { const a = account(k), m = ACCOUNT_META[k]; return `<div class="rec-row"><span>${esc(m.name)} ${esc(m.handle)}</span><b>${fmt(a.followers)} ${followerLabel.toLowerCase()} • ${fmt(a.totalViews)} views • ${videosOf(k).length} tracked uploads${a.stale ? ' • stale — last known' : ''}</b></div>`; }).join('')}
+      </div>
+    </div>`;
+  };
+  el.innerHTML = `
+    ${group('YouTube Total', '▶️', ['yt_enjoy', 'yt_hindi'], 'Subscribers')}
+    <div style="height:16px"></div>
+    ${group('Instagram Total', '📸', ['ig_enjoy', 'ig_hindi'], 'Followers')}
+    <p class="note" style="margin-top:14px">ℹ️ Combined totals sirf is page par hain (Rajender ke order se) — baaki poore dashboard me har account alag dikhta hai. Jo number platform public nahi deta (jaise Instagram ke total views) woh “—” hai, andaz se nahi bhara gaya. Instagram followers last recorded value ho sakte hain — jahan aisa hai wahan “stale — last known” likha hai.</p>`;
+  postRender(el);
+}
+
+/* ---------------- NEXT DAY — kal ke planned uploads ----------------
+ * Schedule asal pipelines ka hai (wahi jo roz chalta hai). Agla Part/Episode
+ * number tracked uploads ke sabse bade number se nikala gaya hai aur
+ * “tracked hisaab se” label ke saath hai — pakki guarantee nahi. */
+function maxPartOf(vids, titleIncludes) {
+  let mx = null;
+  vids.forEach((v) => {
+    if (titleIncludes && !String(v.title || '').toLowerCase().includes(titleIncludes)) return;
+    const p = partOf(v.title);
+    if (p != null && (mx == null || p > mx)) mx = p;
+  });
+  return mx;
+}
+function renderNextDay(el) {
+  const tomorrow = todayKey(-1);
+  const nextPart = (keys, inc) => {
+    const mx = maxPartOf((DATA.videos || []).filter((v) => keys.includes(v.accountKey)), inc);
+    return mx == null ? null : mx + 1;
+  };
+  const rows = [
+    { time: '7:00 AM – 7:00 PM', what: 'Skibidi Toilet Shorts — roz 10, har 1 ghante 20 minute par', where: 'YouTube Hindi @Hindi_Studio_00', kind: 'Shorts (9:16)' },
+    { time: '8:00 AM', what: `Panchayat Season 5 — Part ${nextPart(['ig_enjoy', 'ig_hindi'], 'panchayat') || '—'} (tracked hisaab se)`, where: 'Instagram dono accounts', kind: 'Reel (16:9 landscape)' },
+    { time: '8:00 AM', what: 'Skibidi Toilet Reel — roz 1', where: 'Instagram Enjoy @enjoy_multi_games', kind: 'Reel (9:16)' },
+    { time: '8:47 AM', what: 'OddBloxx Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
+    { time: '9:50 AM', what: 'Skibidi Toilet Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
+    { time: '11:00 AM', what: `Main Tenu Phir Milangi — Part ${nextPart(ACCOUNT_ORDER, 'main tenu') || '—'} (tracked hisaab se)`, where: 'Chaaron accounts', kind: 'Video/Reel (16:9)' },
+    { time: '11:00 AM', what: 'OddBloxx Reel', where: 'Instagram Enjoy @enjoy_multi_games', kind: 'Reel (9:16)' },
+    { time: '12:30 PM', what: 'Skibidi Toilet Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
+    { time: '1:30 PM', what: 'OddBloxx Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
+    { time: '3:00 PM', what: 'OddBloxx Reel', where: 'Instagram Enjoy @enjoy_multi_games', kind: 'Reel (9:16)' },
+    { time: '4:00 PM', what: 'Main Tenu Phir Milangi — agla Part', where: 'Chaaron accounts', kind: 'Video/Reel (16:9)' },
+    { time: '4:30 PM', what: 'Skibidi Toilet Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
+    { time: '6:00 PM', what: 'Panchayat Season 5 — agla Part', where: 'Instagram dono accounts', kind: 'Reel (16:9 landscape)' },
+    { time: '8:33 PM', what: `GTA 5 — Part ${nextPart(ACCOUNT_ORDER, 'gta 5') || '—'} (tracked hisaab se)`, where: 'Chaaron accounts', kind: 'Short/Reel (9:16)' },
+    { time: 'Har 2 ghante', what: 'Community image poll — naya random topic', where: 'YouTube dono channels', kind: 'Community post' },
+  ];
+  el.innerHTML = `
+    <div class="card reveal">
+      <div class="hero-top"><h3>⏭️ Kal — ${prettyDay(tomorrow)}</h3><span class="pill live">Planned schedule</span></div>
+      <p class="note">Ye kal ka planned upload schedule hai — wahi pipelines jo roz chalti hain. Part numbers tracked uploads se nikale gaye hain; koi slot limit/verification ki wajah se ruk sakta hai, isliye ye plan hai, guarantee nahi.</p>
+      <div class="tscroll" style="margin-top:12px">
+      <table class="cmp"><tr><th>Time (IST)</th><th>Kya upload hoga</th><th>Kahan</th><th>Format</th></tr>
+      ${rows.map((r) => `<tr><td style="white-space:nowrap"><b>${esc(r.time)}</b></td><td>${esc(r.what)}</td><td>${esc(r.where)}</td><td>${esc(r.kind)}</td></tr>`).join('')}
+      </table>
+      </div>
+    </div>`;
+  postRender(el);
+}
+
+/* ---------------- PLAYLISTS (per YouTube channel) ---------------- */
+function renderPlaylists(el, key) {
+  const m = ACCOUNT_META[key];
+  const playlists = (DATA.playlists || []).filter((pl) => pl.accountKey === key);
+  const trackedById = {};
+  videosOf(key).forEach((v) => { if (v.videoId) trackedById[v.videoId] = v; });
+  const card = (pl) => {
+    const memberIds = pl.videoIds || [];
+    const shortSet = new Set(pl.shortIds || []);
+    let shorts = 0, videos = 0, trackedViews = 0, viewsKnown = false;
+    memberIds.forEach((id) => {
+      const tv = trackedById[id];
+      if (shortSet.has(id) || (tv && tv.kind === 'short')) shorts++;
+      else if (tv && tv.kind === 'video') videos++;
+      if (tv && isNum(tv.views)) { trackedViews += tv.views; viewsKnown = true; }
+    });
+    const splitKnown = shorts + videos > 0;
+    return `<div class="card reveal">
+      <div style="display:flex;gap:13px;align-items:center">
+        ${pl.thumbnail ? `<img class="vthumb" src="${esc(pl.thumbnail)}" alt="" loading="lazy" onerror="this.style.display='none'"/>` : ''}
+        <div style="min-width:0">
+          <h3 style="margin:0"><a href="${esc(pl.link)}" target="_blank" rel="noopener" style="color:var(--text)">${esc(pl.title)}</a></h3>
+          <p class="note" style="margin-top:3px">${esc(m.name)} ${esc(m.handle)} • <a href="${esc(pl.link)}" target="_blank" rel="noopener">YouTube par playlist kholo →</a></p>
+        </div>
+      </div>
+      <div class="kpis" style="margin-top:13px">
+        <div class="kpi"><div class="v">${fmt(pl.videoCount)}</div><div class="l">Public videos/Shorts</div></div>
+        <div class="kpi"><div class="v">${splitKnown ? fmt(shorts) : '—'}</div><div class="l">Shorts (tracked members me)</div></div>
+        <div class="kpi"><div class="v">${splitKnown ? fmt(videos) : '—'}</div><div class="l">Videos (tracked members me)</div></div>
+        <div class="kpi"><div class="v">${fmt(pl.views)}</div><div class="l">Playlist views</div></div>
+        <div class="kpi"><div class="v">${viewsKnown ? fmt(trackedViews) : '—'}</div><div class="l">Views — tracked members par</div></div>
+        <div class="kpi"><div class="v">—</div><div class="l">Likes (YouTube public nahi deta)</div></div>
+        <div class="kpi"><div class="v">—</div><div class="l">Pending / waiting (public nahi)</div></div>
+        <div class="kpi"><div class="v">—</div><div class="l">Scheduled (public nahi)</div></div>
+      </div>
+    </div>`;
+  };
+  el.innerHTML = playlists.length
+    ? `<div style="display:flex;flex-direction:column;gap:16px">${playlists.map(card).join('')}</div>
+       <p class="note" style="margin-top:14px">ℹ️ Ye ${esc(m.name)} ${esc(m.handle)} ke saare public playlists hain, YouTube ke public playlists page se liye gaye. Public ginati aur playlist views YouTube jo dikhata hai wahi hain. Likes, pending/waiting aur scheduled ki ginati YouTube public nahi deta — isliye “—”, andaz se nahi bhara gaya.</p>`
+    : `<div class="empty">Abhi ${esc(m.name)} ke playlists ka data collected nahi hai — data refresh hote hi yahan saare public playlists dikhenge.</div>`;
   postRender(el);
 }
 
@@ -559,7 +701,7 @@ function platformPage(el, platform) {
   wireTop3(el);
   postRender(el);
 }
-function accountDetail(el, key, platform) {
+function accountDetail(el, key, platform, fromHome) {
   const a = account(key), m = ACCOUNT_META[key];
   const vids = sortedByDate(videosOf(key));
   // Rank by views where they exist, else by likes (Instagram recorded data).
@@ -582,7 +724,7 @@ function accountDetail(el, key, platform) {
   const trendDays = Object.keys(trendByDay).sort();
   const bestRow = (label, v) => v ? `<div class="rec-row"><span>${label}</span><b style="text-align:right;max-width:62%">${esc(v.title.slice(0, 46))}${v.title.length > 46 ? '…' : ''} — ${fmt(v[rankMetric])} ${rankMetric}</b></div>` : `<div class="rec-row"><span>${label}</span><b>—</b></div>`;
   el.innerHTML = `
-    <button class="btn ghost" id="backBtn">← Saare ${platform === 'youtube' ? 'channels' : 'accounts'}</button>
+    <button class="btn ghost" id="backBtn">${fromHome ? '← Home' : '← Saare ' + (platform === 'youtube' ? 'channels' : 'accounts')}</button>
     <div class="grid" style="grid-template-columns:1fr;margin-top:14px">${accountCard(key)}</div>
     <div class="grid two" style="margin-top:16px">
       <div><div class="section-head"><h2>🏆 Top uploads</h2></div>
@@ -605,7 +747,7 @@ function accountDetail(el, key, platform) {
     </div>
     ${platform === 'instagram' ? `<div class="card" style="margin-top:16px"><h3>About this data</h3>
       <p style="color:var(--muted);font-size:14px;line-height:1.65;margin-top:6px">Instagram public data limited hai — per-Reel views platform public nahi deta, isliye ranking likes par hai (recorded asli counts). Jo number kahin recorded nahi, woh “—” dikhta hai. ${a.error ? '<br/>Last check: ' + esc(a.error) : ''}</p></div>` : ''}`;
-  $('#backBtn').onclick = () => { uiState.platform[platform] = null; render(); };
+  $('#backBtn').onclick = () => { if (fromHome) { page = 'home'; location.hash = 'home'; render(); window.scrollTo({ top: 0 }); } else { uiState.platform[platform] = null; render(); } };
   wireTop3(el);
   postRender(el);
 }
@@ -1459,7 +1601,7 @@ function renderSettings(el) {
         aur page khula rahe to har 5 minute me khud naya data check hota hai.
         Jo metric platform public nahi deta (jaise Instagram per-Reel views) woh “—” dikhta hai — kabhi andaz se nahi bhara jata.
         Instagram ke followers jaise kuch numbers public nahi milte; jahan woh dikhte hain, woh private dashboard ki last recorded value hai aur “stale — last known” label ke saath aati hai.
-        Har account hamesha alag dikhaya jata hai; combined totals kahin nahi hain.
+        Har account alag dikhaya jata hai; combined totals sirf Total page par hain, jahan YouTube dono aur Instagram dono ke total alag-alag dikhte hain.
       </p>
       <p style="color:var(--muted);font-size:14px;margin-top:10px">Last updated: <b style="color:var(--text)">${DATA.collectedAt ? new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(DATA.collectedAt)) + ' IST (' + timeAgo(DATA.collectedAt) + ')' : '—'}</b></p>
     </div>`;
@@ -1470,6 +1612,14 @@ function renderSettings(el) {
 /* ---------------- shell / router ---------------- */
 const RENDERERS = {
   home: renderHome,
+  totals: renderTotals,
+  nextday: renderNextDay,
+  'playlists-enjoy': (el) => renderPlaylists(el, 'yt_enjoy'),
+  'playlists-hindi': (el) => renderPlaylists(el, 'yt_hindi'),
+  'acct-yt_enjoy': (el) => accountDetail(el, 'yt_enjoy', 'youtube', true),
+  'acct-yt_hindi': (el) => accountDetail(el, 'yt_hindi', 'youtube', true),
+  'acct-ig_enjoy': (el) => accountDetail(el, 'ig_enjoy', 'instagram', true),
+  'acct-ig_hindi': (el) => accountDetail(el, 'ig_hindi', 'instagram', true),
   youtube: (el) => platformPage(el, 'youtube'),
   instagram: (el) => platformPage(el, 'instagram'),
   panchayat: renderPanchayat,
@@ -1494,7 +1644,7 @@ function buildNav() {
 }
 function render() {
   buildNav();
-  const meta = PAGES.find((p) => p.id === page) || PAGES[0];
+  const meta = PAGES.find((p) => p.id === page) || EXTRA_PAGES[page] || PAGES[0];
   $('#pageTitle').textContent = meta.title;
   $('#pageSub').textContent = meta.sub;
   const el = $('#view');
@@ -1504,7 +1654,7 @@ function render() {
     return;
   }
   el.classList.remove('page-enter'); void el.offsetWidth; el.classList.add('page-enter');
-  RENDERERS[page](el);
+  (RENDERERS[page] || renderHome)(el);
 }
 function setStamps() {
   const fresh = DATA && DATA.collectedAt && Date.now() - new Date(DATA.collectedAt).getTime() < 2 * 3600e3;
@@ -1547,10 +1697,10 @@ $('#refreshBtn').onclick = () => {
 const refreshBtnM = $('#refreshBtnM');
 if (refreshBtnM) refreshBtnM.onclick = () => $('#refreshBtn').click();
 page = (location.hash || '#home').slice(1);
-if (!PAGES.some((p) => p.id === page)) page = 'home';
+if (!isKnownPage(page)) page = 'home';
 window.addEventListener('hashchange', () => {
   const p = (location.hash || '#home').slice(1);
-  if (PAGES.some((x) => x.id === p) && p !== page) { page = p; render(); }
+  if (isKnownPage(p) && p !== page) { page = p; render(); }
 });
 applyTheme(themeMode());
 buildNav();

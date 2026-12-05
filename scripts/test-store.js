@@ -106,6 +106,9 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
     videos: [
       { id: 'youtube:aaa', accountKey: 'yt_enjoy', platform: 'youtube', videoId: 'aaa', title: 'T1', link: 'https://x', publishedAt: new Date().toISOString(), views: 10, likes: null, comments: null, thumbnail: '', kind: 'short' },
     ],
+    playlists: [
+      { playlistId: 'PLtest123', accountKey: 'yt_enjoy', title: 'Test Playlist', videoCount: 3, views: 10, likes: null, pending: null, scheduled: null, videoIds: ['aaa'], shortIds: ['aaa'], link: 'https://www.youtube.com/playlist?list=PLtest123' },
+    ],
     communityPosts: [
       { postId: 'post1', accountKey: 'yt_enjoy', platform: 'youtube', topic: 'Banana Poll', text: 'Banana?', options: [{ text: 'Peela Banana', image: null, votes: null, votePercentage: 50 }], totalVotes: 20, likes: 12, comments: 3, impressions: 345, impressionsRecordedAt: new Date().toISOString(), image: null, link: 'https://www.youtube.com/post/post1', publishedAt: new Date().toISOString(), publishedText: '1 hour ago' },
     ],
@@ -135,6 +138,8 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
   assert.strictEqual(payload.history.length, 2);
   assert.strictEqual(payload.accounts.yt_enjoy.followers, 100);
   assert.strictEqual(payload.communityPosts.length, 1);
+  assert.strictEqual(payload.playlists.length, 1);
+  assert.strictEqual(payload.playlists[0].title, 'Test Playlist');
   assert.strictEqual(payload.communityPosts[0].topic, 'Banana Poll');
   assert.strictEqual(payload.communityPosts[0].likes, 15);
   assert.strictEqual(payload.communityPosts[0].comments, 4);
