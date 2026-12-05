@@ -238,8 +238,9 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   check('community summary: schedule + per-channel counts', v.includes('Har 2 ghante') && v.includes('@enjoy_multi_games') && v.includes('@Hindi_Studio_00'));
   check('community date + channel filters present', !!doc.querySelector('#communityDate') && !!doc.querySelector('#communityChannel'));
   check('community date-wise graph present', v.includes('Date-wise graph') && doc.querySelectorAll('[data-community-date]').length === 14);
+  check('community impressions metric + per-post KPI present', !!doc.querySelector('[data-community-metric="impressions"]') && v.includes('Impressions'));
   if (communityPosts.length) {
-    check('community day-wise section + likes/comments table', v.includes('📅') && v.includes('<th>Likes</th>') && v.includes('<th>Comments</th>'));
+    check('community day-wise section + impressions/likes/comments table', v.includes('📅') && v.includes('<th>Impressions</th>') && v.includes('<th>Likes</th>') && v.includes('<th>Comments</th>'));
     check('community post cards with YouTube links', v.includes('YouTube par post kholo') && v.includes('youtube.com/post/'));
     check('community poll options rendered', communityPosts.some((post) => (post.options || []).length && v.includes(post.options[0].text)));
     const datedPost = communityPosts.find((post) => dayKeyOf(post.publishedAt));

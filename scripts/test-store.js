@@ -14,7 +14,7 @@ class FakePool {
   on() {}
   async query(text, params = []) {
     const sql = text.replace(/\s+/g, ' ').trim();
-    if (/^CREATE (TABLE|INDEX)/i.test(sql)) return { rows: [] };
+    if (/^(CREATE (TABLE|INDEX)|ALTER TABLE)/i.test(sql)) return { rows: [] };
     if (/^INSERT INTO snapshots/i.test(sql)) {
       state.snapshots.push({
         collected_at: new Date(params[0]),
@@ -39,11 +39,15 @@ class FakePool {
     }
     if (/^INSERT INTO community_posts/i.test(sql)) {
       const [post_id, account, platform, topic, text, options, total_votes,
-        likes, comments, image, url, published_at, published_text, ts] = params;
+        likes, comments, impressions, impressions_recorded_at,
+        image, url, published_at, published_text, ts] = params;
       const prev = state.communityPosts.get(post_id);
       state.communityPosts.set(post_id, {
         post_id, account, platform, topic, text,
-        options: JSON.parse(options), total_votes, likes, comments, image, url,
+        options: JSON.parse(options), total_votes, likes, comments,
+        impressions: impressions == null && prev ? prev.impressions : impressions,
+        impressions_recorded_at: impressions_recorded_at || (prev && prev.impressions_recorded_at) || null,
+        image, url,
         published_at: prev && prev.published_at ? prev.published_at : (published_at ? new Date(published_at) : null),
         published_text,
         first_seen_at: prev ? prev.first_seen_at : ts,
@@ -95,7 +99,7 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
   const snap1 = {
     collectedAt: new Date().toISOString(),
     accounts: {
-      yt_enjoy: { followers: 100, totalViews: 5000, uploadsCount: null },
+      yt_enjoy: { followers: 100, totalViews: 5000, uploadsCount: null, communityPostsCount: 1 },
       ig_enjoy: { followers: null, totalViews: null, uploadsCount: null },
       ig_hindi: { followers: null, totalViews: null, uploadsCount: null },
     },
@@ -103,7 +107,7 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
       { id: 'youtube:aaa', accountKey: 'yt_enjoy', platform: 'youtube', videoId: 'aaa', title: 'T1', link: 'https://x', publishedAt: new Date().toISOString(), views: 10, likes: null, comments: null, thumbnail: '', kind: 'short' },
     ],
     communityPosts: [
-      { postId: 'post1', accountKey: 'yt_enjoy', platform: 'youtube', topic: 'Banana Poll', text: 'Banana?', options: [{ text: 'Peela Banana', image: null, votes: null, votePercentage: 50 }], totalVotes: 20, likes: 12, comments: 3, image: null, link: 'https://www.youtube.com/post/post1', publishedAt: new Date().toISOString(), publishedText: '1 hour ago' },
+      { postId: 'post1', accountKey: 'yt_enjoy', platform: 'youtube', topic: 'Banana Poll', text: 'Banana?', options: [{ text: 'Peela Banana', image: null, votes: null, votePercentage: 50 }], totalVotes: 20, likes: 12, comments: 3, impressions: 345, impressionsRecordedAt: new Date().toISOString(), image: null, link: 'https://www.youtube.com/post/post1', publishedAt: new Date().toISOString(), publishedText: '1 hour ago' },
     ],
   };
   await store.saveSnapshot(snap1);
@@ -134,6 +138,7 @@ process.env.DATABASE_URL = 'postgres://fake.invalid/test';
   assert.strictEqual(payload.communityPosts[0].topic, 'Banana Poll');
   assert.strictEqual(payload.communityPosts[0].likes, 15);
   assert.strictEqual(payload.communityPosts[0].comments, 4);
+  assert.strictEqual(payload.communityPosts[0].impressions, 345);
   console.log('store.js (pg): append-history + video-upsert + payload  OK');
 
   // /api/data with a fresh snapshot -> no collection, returns payload.

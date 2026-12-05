@@ -16,7 +16,7 @@ const PAGES = [
   { id: 'instagram', label: 'Instagram', icon: '📸', title: 'Instagram', sub: 'Dono Instagram accounts — detail ke liye account kholo' },
   { id: 'panchayat', label: 'Panchayat', icon: '🎬', title: 'Panchayat Web Series', sub: 'Panchayat Season 5 clips — har part, har account, upload time ke saath' },
   { id: 'gta', label: 'GTA', icon: '🚗', title: 'GTA — MasterNGTA', sub: 'MasterNGTA GTA clips — har part, har account, upload time ke saath' },
-  { id: 'community', label: 'Community Posts', icon: '🗳️', title: 'Community Posts', sub: 'Dono YouTube channels ke community polls — day-wise, likes aur comments ke saath' },
+  { id: 'community', label: 'Community Posts', icon: '🗳️', title: 'Community Posts', sub: 'Dono YouTube channels ke community polls — day-wise, impressions, likes aur comments ke saath' },
   { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads aur views — per account' },
   { id: 'pooradekho', label: 'Poora Dekho', icon: '👀', title: 'Poora Dekho', sub: 'Abhi latest + saari pipelines ka schedule aur aaj ka status' },
   { id: 'charts', label: 'Top Charts', icon: '🏆', title: 'Top Charts', sub: 'Best uploads ki ranking — asli public counts se' },
@@ -453,11 +453,11 @@ function communityBox() {
   const latest = communityPosts()[0] || null;
   return `<div class="card reveal" style="margin-top:18px">
     <div class="hero-top"><h3>🗳️ Community Posts</h3><span class="pill live">Har 2 ghante</span></div>
-    <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:4px">Dono YouTube channels par naye random-topic image polls — har option ke saath usi ki alag pic. Day-wise saari information, likes aur comments andar dikhenge.</p>
+    <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:4px">Dono YouTube channels par naye random-topic image polls — har option ke saath usi ki alag pic. Day-wise saari information, impressions, likes aur comments andar dikhenge.</p>
     ${keys.map((k) => {
       const posts = communityPosts(k);
       const todayPosts = posts.filter((p) => dayKey(p.publishedAt) === todayKey(0));
-      return `<div class="rec-row"><span>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</span><b>${posts.length} posts • aaj ${todayPosts.length} • ❤️ ${fmt(communitySum(posts, 'likes'))} likes • 💬 ${fmt(communitySum(posts, 'comments'))} comments</b></div>`;
+      return `<div class="rec-row"><span>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</span><b>${posts.length} posts • aaj ${todayPosts.length} • 👁️ ${fmt(communitySum(posts, 'impressions'))} impressions • ❤️ ${fmt(communitySum(posts, 'likes'))} likes • 💬 ${fmt(communitySum(posts, 'comments'))} comments</b></div>`;
     }).join('')}
     ${latest ? `<p class="note">Latest post: <b style="color:var(--text)">${esc(latest.topic || 'Community post')}</b> — ${esc(ACCOUNT_META[latest.accountKey].name)}, ${prettyDay(dayKey(latest.publishedAt))}, ${fmtTimeIST(latest.publishedAt)} IST</p>` : '<p class="note">Abhi koi community post tracked nahi hai.</p>'}
     <div style="margin-top:13px"><button class="btn" data-goto="community">Community Posts page kholo →</button></div>
@@ -922,11 +922,13 @@ function communityPostCard(post) {
     ${post.image ? `<img src="${esc(post.image)}" alt="" loading="lazy" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin-top:14px;display:block"/>` : ''}
     ${options.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:16px">${options.map(communityOptionHtml).join('')}</div>` : ''}
     <div class="kpis" style="margin-top:16px">
+      <div class="kpi"><div class="v">👁️ ${fmt(post.impressions)}</div><div class="l">Impressions</div></div>
       <div class="kpi"><div class="v">❤️ ${fmt(post.likes)}</div><div class="l">Likes</div></div>
       <div class="kpi"><div class="v">💬 ${fmt(post.comments)}</div><div class="l">Comments</div></div>
       <div class="kpi"><div class="v">🗳️ ${fmt(post.totalVotes)}</div><div class="l">Total votes</div></div>
       <div class="kpi"><div class="v">${options.length || '—'}</div><div class="l">Poll options</div></div>
     </div>
+    ${post.impressionsRecordedAt ? `<p class="note">Impressions YouTube Studio Analytics se recorded • ${prettyDay(dayKey(post.impressionsRecordedAt))} • ${fmtTimeIST(post.impressionsRecordedAt)} IST</p>` : (post.impressions == null ? '<p class="note">Impressions public page par nahi milta — Studio Analytics se recorded hone par yahan dikhega.</p>' : '')}
     <div style="margin-top:14px"><a class="btn" href="${esc(post.link)}" target="_blank" rel="noopener">YouTube par post kholo →</a></div>
   </div>`;
 }
@@ -938,7 +940,7 @@ function communityGraphHtml(all, keys, metric, selectedDate) {
     return communitySum(posts, metric) || 0;
   };
   const maxValue = Math.max(1, ...graphDays.flatMap((day) => keys.map((key) => valueOf(key, day))));
-  const metricLabel = { posts: 'Posts', likes: 'Likes', comments: 'Comments', totalVotes: 'Votes' }[metric] || 'Posts';
+  const metricLabel = { posts: 'Posts', impressions: 'Impressions', likes: 'Likes', comments: 'Comments', totalVotes: 'Votes' }[metric] || 'Posts';
   const columns = graphDays.map((day) => {
     const bars = keys.map((key) => {
       const value = valueOf(key, day);
@@ -968,7 +970,7 @@ function renderCommunity(el) {
   const days = [...new Set(all.map((p) => dayKey(p.publishedAt)).filter(Boolean))].sort().reverse();
   if (st.date !== 'all' && !days.includes(st.date)) st.date = 'all';
   if (!keys.includes(st.channel)) st.channel = 'all';
-  if (!['posts', 'likes', 'comments', 'totalVotes'].includes(st.metric)) st.metric = 'posts';
+  if (!['posts', 'impressions', 'likes', 'comments', 'totalVotes'].includes(st.metric)) st.metric = 'posts';
   const visibleKeys = st.channel === 'all' ? keys : [st.channel];
   const filtered = all.filter((post) =>
     (st.date === 'all' || dayKey(post.publishedAt) === st.date) &&
@@ -980,23 +982,23 @@ function renderCommunity(el) {
     if (!dayPosts.length) return '';
     const summaryRows = visibleKeys.map((k) => {
       const posts = dayPosts.filter((p) => p.accountKey === k);
-      return `<tr><td>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</td><td>${posts.length}</td><td>${fmt(communitySum(posts, 'likes'))}</td><td>${fmt(communitySum(posts, 'comments'))}</td><td>${fmt(communitySum(posts, 'totalVotes'))}</td></tr>`;
+      return `<tr><td>${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)}</td><td>${posts.length}</td><td>${fmt(communitySum(posts, 'impressions'))}</td><td>${fmt(communitySum(posts, 'likes'))}</td><td>${fmt(communitySum(posts, 'comments'))}</td><td>${fmt(communitySum(posts, 'totalVotes'))}</td></tr>`;
     }).join('');
     return `<div class="section">
       <div class="section-head"><h2>📅 ${prettyDay(day)}</h2><span class="hint">${dayPosts.length} community posts upload hue</span></div>
       <div class="card reveal"><div class="tscroll"><table class="cmp">
-        <tr><th>Channel</th><th>Posts</th><th>Likes</th><th>Comments</th><th>Votes</th></tr>
+        <tr><th>Channel</th><th>Posts</th><th>Impressions</th><th>Likes</th><th>Comments</th><th>Votes</th></tr>
         ${summaryRows}
       </table></div></div>
       ${dayPosts.map(communityPostCard).join('')}
     </div>`;
   }).join('');
-  const metricButtons = [['posts', 'Posts'], ['likes', 'Likes'], ['comments', 'Comments'], ['totalVotes', 'Votes']]
+  const metricButtons = [['posts', 'Posts'], ['impressions', 'Impressions'], ['likes', 'Likes'], ['comments', 'Comments'], ['totalVotes', 'Votes']]
     .map(([metric, label]) => `<button type="button" data-community-metric="${metric}" class="${st.metric === metric ? 'on' : ''}">${label}</button>`).join('');
   el.innerHTML = `
     <div class="card reveal">
       <div class="hero-top"><h3>🗳️ Community Posts</h3><span class="pill live"><span class="pulse-dot"></span>Har 2 ghante</span></div>
-      <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:6px">Enjoy Multi Games aur Hindi Studio dono YouTube channels ke community image polls. Date filter se kisi bhi date ke uploads aur har post ki poori information dekho — topic, options ki pics, likes, comments aur votes ke saath.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:6px">Enjoy Multi Games aur Hindi Studio dono YouTube channels ke community image polls. Date filter se kisi bhi date ke uploads aur har post ki poori information dekho — topic, options ki pics, impressions, likes, comments aur votes ke saath.</p>
       <div class="controls" style="margin-top:14px">
         <label class="flab">📅 Date filter
           <select id="communityDate">
@@ -1016,7 +1018,7 @@ function renderCommunity(el) {
       <div class="kpis" style="margin-top:14px">
         ${visibleKeys.map((k) => {
           const posts = filtered.filter((p) => p.accountKey === k);
-          return `<div class="kpi"><div class="v">${posts.length}</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} — posts • ❤️ ${fmt(communitySum(posts, 'likes'))} • 💬 ${fmt(communitySum(posts, 'comments'))} • 🗳️ ${fmt(communitySum(posts, 'totalVotes'))}</div></div>`;
+          return `<div class="kpi"><div class="v">${posts.length}</div><div class="l">${esc(ACCOUNT_META[k].name)} ${esc(ACCOUNT_META[k].handle)} — posts • 👁️ ${fmt(communitySum(posts, 'impressions'))} impressions • ❤️ ${fmt(communitySum(posts, 'likes'))} • 💬 ${fmt(communitySum(posts, 'comments'))} • 🗳️ ${fmt(communitySum(posts, 'totalVotes'))}</div></div>`;
         }).join('')}
       </div>
     </div>
