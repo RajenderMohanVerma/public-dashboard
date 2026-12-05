@@ -86,6 +86,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
 
   /* ---------- shell ---------- */
   check('sidebar has 16 pages', doc.querySelectorAll('#sideNav .nav-item').length === 16, 'got ' + doc.querySelectorAll('#sideNav .nav-item').length);
+  check('mobile responsive CSS breakpoints present', css.includes('@media (max-width:760px)') && css.includes('@media (max-width:430px)') && css.includes('.community-graph'));
   check('bottom nav has exactly 4 tabs', doc.querySelectorAll('#bottomNav .nav-item').length === 4, 'got ' + doc.querySelectorAll('#bottomNav .nav-item').length);
   const bottomLabels = [...doc.querySelectorAll('#bottomNav .nav-item')].map((b) => b.textContent.trim());
   check('bottom tabs = Home/YouTube/Instagram/Day-wise', ['Home', 'YouTube', 'Instagram', 'Day-wise'].every((l) => bottomLabels.some((x) => x.includes(l))), bottomLabels.join('|'));

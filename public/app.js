@@ -943,21 +943,21 @@ function communityGraphHtml(all, keys, metric, selectedDate) {
     const bars = keys.map((key) => {
       const value = valueOf(key, day);
       const height = Math.max(value ? 8 : 2, Math.round((value / maxValue) * 132));
-      return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:18px" title="${esc(ACCOUNT_META[key].name)} • ${prettyDay(day)} • ${fmt(value)} ${metricLabel}">
-        <span style="font-size:11px;font-weight:700;color:var(--muted)">${fmt(value)}</span>
-        <span style="display:block;width:16px;height:${height}px;border-radius:6px 6px 2px 2px;background:${ACCOUNT_META[key].color}"></span>
+      return `<div class="community-bar-wrap" title="${esc(ACCOUNT_META[key].name)} • ${prettyDay(day)} • ${fmt(value)} ${metricLabel}">
+        <span class="community-bar-value">${fmt(value)}</span>
+        <span class="community-bar" style="height:${height}px;background:${ACCOUNT_META[key].color}"></span>
       </div>`;
     }).join('');
     const shortDay = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short' }).format(new Date(day + 'T12:00:00+05:30'));
-    return `<button type="button" data-community-date="${day}" title="${prettyDay(day)} ke posts dekho" style="flex:1;min-width:42px;border:1px solid ${selectedDate === day ? 'var(--accent)' : 'transparent'};background:${selectedDate === day ? 'var(--surface-muted, rgba(127,127,127,.12))' : 'transparent'};border-radius:12px;padding:8px 2px 6px;cursor:pointer;color:inherit">
-      <span style="display:flex;align-items:flex-end;justify-content:center;gap:4px;height:158px">${bars}</span>
-      <span style="display:block;margin-top:7px;font-size:11px;color:var(--muted);white-space:nowrap">${shortDay}</span>
+    return `<button type="button" data-community-date="${day}" class="community-day ${selectedDate === day ? 'selected' : ''}" title="${prettyDay(day)} ke posts dekho">
+      <span class="community-bars">${bars}</span>
+      <span class="community-day-label">${shortDay}</span>
     </button>`;
   }).join('');
   return `<div class="card reveal" style="margin-top:16px">
     <div class="hero-top"><h3>📊 Date-wise graph — ${metricLabel}</h3><span class="pill">Last 14 days</span></div>
     <p class="note">Har date ke neeche dono channels ke alag bars hain. Kisi date par click karte hi neeche sirf usi date ke posts dikhenge.</p>
-    <div style="overflow-x:auto;padding-bottom:4px"><div style="display:flex;align-items:flex-end;gap:2px;min-width:640px;margin-top:10px">${columns}</div></div>
+    <div class="community-graph-scroll"><div class="community-graph">${columns}</div></div>
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">${keys.map((key) => `<span style="font-size:12.5px;color:var(--muted)"><span style="color:${ACCOUNT_META[key].color}">■</span> ${esc(ACCOUNT_META[key].name)} ${esc(ACCOUNT_META[key].handle)}</span>`).join('')}</div>
   </div>`;
 }

@@ -400,3 +400,121 @@ table.cmp tr:hover td{background:rgba(139,92,246,.05)}
 @media (max-width:640px){
   #topbar{margin-top:-6px;padding-top:6px}
 }
+
+/* ================= Round 4 — mobile-friendly responsive polish (2026-12-05) ================= */
+html,body{max-width:100%;overflow-x:clip}
+img,svg,video{max-width:100%}
+.card,.kpi,.stat,.vrow,.pod,.nav-tile{min-width:0}
+.card h3,.section-head h2,.acct-name,.acct-handle,.kpi .l,.stat .l,.rec-row,.pod-acct{overflow-wrap:anywhere}
+.hero-top{flex-wrap:wrap}
+.hero-top h3{min-width:0}
+.pill{flex:0 0 auto;white-space:nowrap}
+.controls>*{min-width:0}
+.controls input,.controls select{max-width:100%}
+.flab select,.flab input{max-width:100%}
+.btn{max-width:100%;white-space:normal;text-align:center}
+
+/* Community date-wise graph */
+.community-graph-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:thin}
+.community-graph{display:flex;align-items:flex-end;gap:2px;min-width:640px;margin-top:10px}
+.community-day{flex:1;min-width:42px;border:1px solid transparent;background:transparent;border-radius:12px;padding:8px 2px 6px;cursor:pointer;color:inherit}
+.community-day.selected{border-color:var(--violet);background:rgba(139,92,246,.12)}
+.community-bars{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:158px}
+.community-bar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:18px}
+.community-bar-value{font-size:11px;font-weight:700;color:var(--muted)}
+.community-bar{display:block;width:16px;border-radius:6px 6px 2px 2px}
+.community-day-label{display:block;margin-top:7px;font-size:11px;color:var(--muted);white-space:nowrap}
+
+@media (max-width:760px){
+  #main{padding:16px 12px 94px}
+  #topbar{flex-direction:row;align-items:flex-start;gap:10px;margin-bottom:16px}
+  #topbar>div:first-child{flex:1;min-width:0}
+  #pageTitle{font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+  .page-sub{font-size:12.5px;line-height:1.45}
+  .top-right{width:auto;flex:0 0 auto;justify-content:flex-end}
+  #refreshBtnM{padding:9px 11px;font-size:12.5px;white-space:nowrap}
+  .card{padding:14px;border-radius:16px}
+  .section{margin:22px 0}
+  .section-head{align-items:flex-start}
+  .section-head>div{min-width:0}
+  .nav-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .nav-tile{min-height:76px;padding:11px 4px;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere}
+  .grid.accounts,.grid.two{grid-template-columns:minmax(0,1fr)}
+  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+  .controls input[type="search"]{grid-column:1/-1;width:100%;min-width:0}
+  .controls select,.controls input[type="date"],.controls input[type="number"]{width:100%;min-width:0}
+  .controls .flab{flex-direction:column;align-items:stretch;gap:6px;width:100%}
+  .controls .flab select,.controls .flab input{width:100%;min-width:0}
+  .controls .seg{width:100%}
+  .controls .seg button{flex:1;padding:9px 6px}
+  .controls .hint{align-self:center}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px}
+  .kpi .v{font-size:19px}
+  .kpi .l{font-size:10.5px;line-height:1.45}
+  .rec-row{align-items:flex-start}
+  .rec-row>span,.rec-row>b{min-width:0}
+  .acct-head{align-items:flex-start}
+  .acct-head>div:nth-child(2){flex:1;min-width:0}
+  .acct-big{width:100%;margin-left:0;text-align:left}
+  .stat-grid{gap:8px}
+  .stat{padding:10px}
+  .vrow{align-items:flex-start;gap:10px;padding:10px}
+  .vthumb{width:76px;height:43px;flex-basis:76px}
+  .vviews{min-width:44px;font-size:13px}
+  .vsub{gap:5px 8px;line-height:1.45}
+  .rank{width:24px;flex-basis:24px;font-size:15px}
+  .podium{gap:7px}
+  .pod{padding:10px 5px 0;border-radius:14px}
+  .pod-title{font-size:11.5px}
+  .pod-acct{font-size:11px;line-height:1.35}
+  .pod-views{font-size:13.5px}
+  .datenav{align-items:stretch}
+  .datenav .btn{flex:0 1 auto}
+  .datenav-mid{flex:1;min-width:0}
+  .daybars{gap:4px}
+  .db-lab{font-size:10px}
+  .chart-box{padding:10px;border-radius:16px}
+  .tscroll{margin:0 -2px;padding-bottom:4px}
+  .tscroll table.cmp{min-width:500px}
+  table.cmp th,table.cmp td{padding:9px 7px}
+  .community-graph{min-width:0;gap:0}
+  .community-day{min-width:0;padding:7px 0 5px;border-radius:9px}
+  .community-bars{gap:2px;height:142px}
+  .community-bar-wrap{min-width:0}
+  .community-bar{width:8px;border-radius:4px 4px 1px 1px}
+  .community-bar-value{font-size:9px}
+  .community-day-label{font-size:9px;margin-top:5px;transform:rotate(-38deg);transform-origin:top center}
+  #bottomNav{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}
+  #bottomNav .nav-item{min-width:0;font-size:10px}
+}
+
+@media (max-width:430px){
+  #main{padding-left:10px;padding-right:10px}
+  .card{padding:13px}
+  .controls{grid-template-columns:minmax(0,1fr)}
+  .controls .flab{grid-column:1/-1}
+  .controls select,.controls .btn{width:100%}
+  .seg button{font-size:12px;padding-left:5px;padding-right:5px}
+  .hero-top .pill{font-size:10.5px}
+  .vthumb{width:68px;height:38px;flex-basis:68px}
+  .vtitle{font-size:12.5px}
+  .vviews{min-width:38px}
+  .rank{display:none}
+  .pod-medal{font-size:19px}
+  .pod-views{font-size:12.5px}
+  .community-bar{width:7px}
+}
+
+@media (max-width:360px){
+  #pageTitle{font-size:20px}
+  #refreshBtnM{font-size:11.5px;padding:8px 9px}
+  .nav-tile{font-size:10.5px;min-height:70px}
+  .kpis{gap:8px}
+  .kpi{padding:10px}
+  .stat-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .community-day-label{font-size:8.5px}
+}
+@media (max-width:760px){
+  .community-day:last-child .community-day-label{transform:rotate(-38deg) translateX(-7px)}
+}
