@@ -17,8 +17,6 @@ const PAGES = [
   { id: 'totals', label: 'Total', icon: '🧮', title: 'Total — YouTube + Instagram', sub: 'YouTube dono channels mila ke aur Instagram dono accounts mila ke — alag-alag' },
   { id: 'youtube', label: 'YouTube', icon: '▶️', title: 'YouTube', sub: 'Dono channels — detail ke liye channel kholo' },
   { id: 'instagram', label: 'Instagram', icon: '📸', title: 'Instagram', sub: 'Dono Instagram accounts — detail ke liye account kholo' },
-  { id: 'panchayat', label: 'Panchayat', icon: '🎬', title: 'Panchayat Web Series', sub: 'Panchayat Season 5 clips — har part, har account, upload time ke saath' },
-  { id: 'gta', label: 'GTA', icon: '🚗', title: 'GTA — MasterNGTA', sub: 'MasterNGTA GTA clips — har part, har account, upload time ke saath' },
   { id: 'community', label: 'Community Posts', icon: '🗳️', title: 'Community Posts', sub: 'Dono YouTube channels ke community polls — day-wise, impressions, likes aur comments ke saath' },
   { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads, views, subscribers aur followers — per account' },
   { id: 'nextday', label: 'Next Day', icon: '⏭️', title: 'Next Day — Kal kya upload hoga', sub: 'Kal ke planned uploads — schedule ke hisaab se, video/Shorts ke saath' },
@@ -523,8 +521,8 @@ function renderHome(el) {
   const small = [
     ['charts', '🏆', 'Top Charts'], ['hafta', '📊', 'Hafta Report'], ['goals', '🎯', 'Goals'],
     ['library', '🎬', 'Library'], ['compare', '⚖️', 'Compare'], ['alerts', '🔔', 'Alerts'],
-    ['planner', '🚀', 'Growth Planner'], ['community', '🗳️', 'Community Posts'], ['gta', '🚗', 'GTA'],
-    ['panchayat', '🎬', 'Panchayat'], ['pooradekho', '👀', 'Poora Dekho'], ['settings', '⚙️', 'Settings'],
+    ['planner', '🚀', 'Growth Planner'], ['community', '🗳️', 'Community Posts'],
+    ['pooradekho', '👀', 'Poora Dekho'], ['settings', '⚙️', 'Settings'],
   ];
   el.innerHTML = `
     <div class="home-grid">
@@ -1596,8 +1594,6 @@ const RENDERERS = {
   'acct-ig_hindi': (el) => accountDetail(el, 'ig_hindi', 'instagram', true),
   youtube: (el) => platformPage(el, 'youtube'),
   instagram: (el) => platformPage(el, 'instagram'),
-  panchayat: renderPanchayat,
-  gta: renderGta,
   community: renderCommunity,
   daywise: renderDaywise,
   pooradekho: renderPooraDekho,
