@@ -596,27 +596,37 @@ function maxPartOf(vids, titleIncludes) {
   });
   return mx;
 }
+let ndDay = null; // Next Day page: selected day (default = kal)
 function renderNextDay(el) {
   const tomorrow = todayKey(-1);
-  const rows = (DATA.nextDayPlan || []).filter((r) => r && r.date === tomorrow);
+  if (!ndDay || ndDay < tomorrow) ndDay = tomorrow;
+  const days = [0, 1, 2, 3, 4].map((i) => todayKey(-1 - i));
+  const rows = (DATA.nextDayPlan || []).filter((r) => r && r.date === ndDay);
+  const chip = (d) => {
+    const label = d === tomorrow ? 'Kal' : new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'short' }).format(new Date(d + 'T12:00:00+05:30'));
+    const dt = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00+05:30'));
+    return `<button class="btn ${d === ndDay ? '' : 'ghost'}" data-ndday="${d}" style="white-space:nowrap">${label} • ${dt}</button>`;
+  };
+  const filterHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${days.map(chip).join('')}</div>`;
+  const head = `<div class="hero-top"><h3>⏭️ Next Day — ${prettyDay(ndDay)}</h3><span class="pill ${rows.length ? 'live' : ''}">${rows.length ? rows.length + ' plan' : 'Koi plan nahi'}</span></div>`;
   if (!rows.length) {
-    el.innerHTML = `
+    el.innerHTML = filterHtml + `
     <div class="card reveal">
-      <div class="hero-top"><h3>⏭️ Next Day — ${prettyDay(tomorrow)}</h3><span class="pill">Koi plan nahi</span></div>
-      <p class="note">Kal ke liye abhi koi upload plan nahi hai. Jab plan banege to yahan dikhega.</p>
+      ${head}
+      <p class="note">Is din ke liye abhi koi upload plan nahi hai. Upar se dusra din chun ke dekho.</p>
     </div>`;
-    postRender(el);
-    return;
-  }
-  el.innerHTML = `
+  } else {
+    el.innerHTML = filterHtml + `
     <div class="card reveal">
-      <div class="hero-top"><h3>⏭️ Next Day — ${prettyDay(tomorrow)}</h3><span class="pill live">Kal ka plan</span></div>
+      ${head}
       <div class="tscroll" style="margin-top:12px">
       <table class="cmp"><tr><th>Date</th><th>Time (IST)</th><th>Kya post hoga</th><th>Kahan</th><th>Playlist (YouTube)</th><th>Format</th></tr>
       ${rows.map((r) => `<tr><td style="white-space:nowrap"><b>${prettyDay(r.date)}</b></td><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.where || '')}</td><td>${esc(r.playlist || '—')}</td><td>${esc(r.kind || '')}</td></tr>`).join('')}
       </table>
       </div>
     </div>`;
+  }
+  $$('[data-ndday]', el).forEach((b) => (b.onclick = () => { ndDay = b.dataset.ndday; renderNextDay(el); window.scrollTo({ top: 0 }); }));
   postRender(el);
 }
 
