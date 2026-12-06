@@ -4857,5 +4857,48 @@
       "recordedAt": "2026-12-06T09:38:00.000Z"
     }
   },
-  "nextDayPlan": []
+  "nextDayPlan": [
+    {
+      "date": "2026-12-07",
+      "time": "12:30 PM",
+      "what": "In This Town, We Live On The Pages Of A Giant Book",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (playlist me), Instagram @enjoy_multi_games + @hindi_studio_0",
+      "kind": "Short / Reel"
+    },
+    {
+      "date": "2026-12-08",
+      "time": "12:30 PM",
+      "what": "In This World, You Melt If You Cross The Line",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (playlist me), Instagram @enjoy_multi_games + @hindi_studio_0",
+      "kind": "Short / Reel"
+    },
+    {
+      "date": "2026-12-09",
+      "time": "12:30 PM",
+      "what": "In This World, Every Power Costs You Someone Who Loves You",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (playlist me), Instagram @enjoy_multi_games + @hindi_studio_0",
+      "kind": "Short / Reel"
+    },
+    {
+      "date": "2026-12-10",
+      "time": "12:30 PM",
+      "what": "In This World, Best Friends Share One Power",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (playlist me), Instagram @enjoy_multi_games + @hindi_studio_0",
+      "kind": "Short / Reel"
+    },
+    {
+      "date": "2026-12-11",
+      "time": "12:30 PM",
+      "what": "In This Town, Everybody Parties Every Night Except Me",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (playlist me), Instagram @enjoy_multi_games + @hindi_studio_0",
+      "kind": "Short / Reel"
+    },
+    {
+      "date": "2026-12-12",
+      "time": "12:30 PM",
+      "what": "In This World, Anyone Can Get Elemental Powers",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (playlist me), Instagram @enjoy_multi_games + @hindi_studio_0",
+      "kind": "Short / Reel"
+    }
+  ]
 }
