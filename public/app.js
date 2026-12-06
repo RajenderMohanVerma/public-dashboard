@@ -21,6 +21,7 @@ const PAGES = [
   { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads, views, subscribers aur followers — per account' },
   { id: 'nextday', label: 'Next Day', icon: '⏭️', title: 'Next Day — Kal kya upload hoga', sub: 'Kal ke planned uploads — schedule ke hisaab se, video/Shorts ke saath' },
   { id: 'schedule', label: 'Schedule', icon: '🗓️', title: 'Schedule — Aane wale saare planned uploads', sub: 'Date-wise poora plan — kis din, kitne baje, kya upload hoga aur kis playlist me' },
+  { id: 'status', label: 'Upload Status', icon: '✅', title: 'Upload Status — Roz ke uploads hue ya nahi', sub: 'Har din ke planned uploads — successful hue to ✅, nahi hue to ❌, aane wale ⏳' },
   { id: 'playlists-enjoy', label: 'Enjoy Playlists', icon: '▶️', title: 'YouTube Enjoy — Playlists', sub: 'Enjoy Multi Games ke saare public playlists — har playlist ki poori information' },
   { id: 'playlists-hindi', label: 'Hindi Playlists', icon: '▶️', title: 'YouTube Hindi — Playlists', sub: 'Hindi Studio @Hindi_Studio_00 ke saare public playlists — har playlist ki poori information' },
   { id: 'pooradekho', label: 'Poora Dekho', icon: '👀', title: 'Poora Dekho', sub: 'Abhi latest + saari pipelines ka schedule aur aaj ka status' },
@@ -522,7 +523,7 @@ function renderHome(el) {
   const small = [
     ['charts', '🏆', 'Top Charts'], ['hafta', '📊', 'Hafta Report'], ['goals', '🎯', 'Goals'],
     ['library', '🎬', 'Library'], ['compare', '⚖️', 'Compare'], ['alerts', '🔔', 'Alerts'],
-    ['planner', '🚀', 'Growth Planner'], ['community', '🗳️', 'Community Posts'], ['schedule', '🗓️', 'Schedule'],
+    ['planner', '🚀', 'Growth Planner'], ['community', '🗳️', 'Community Posts'], ['schedule', '🗓️', 'Schedule'], ['status', '✅', 'Upload Status'],
     ['pooradekho', '👀', 'Poora Dekho'], ['settings', '⚙️', 'Settings'],
   ];
   el.innerHTML = `
@@ -653,6 +654,52 @@ function renderSchedule(el) {
       </table>
       </div>
     </div>`).join('');
+  postRender(el);
+}
+
+/* ---------------- UPLOAD STATUS — planned vs asal uploads ---------------- */
+function planStatusOf(r, todayStr) {
+  const words = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+  const pw = new Set(words(r.what));
+  let matched = null;
+  (DATA.videos || []).forEach((v) => {
+    if (dayKey(v.publishedAt) !== r.date) return;
+    const vw = new Set(words(v.title));
+    let hit = 0; pw.forEach((w) => { if (vw.has(w)) hit++; });
+    if (pw.size && hit / pw.size >= 0.5) matched = v;
+  });
+  if (matched) return { s: 'done', label: '✅ Upload ho gaya', v: matched };
+  const now = Date.now();
+  const t = new Date(r.date + 'T23:59:59+05:30').getTime();
+  if (r.date > todayStr) return { s: 'future', label: '⏳ Scheduled' };
+  if (r.date === todayStr && now < t) return { s: 'today', label: '⏳ Aaj hona hai' };
+  return { s: 'missed', label: '❌ Nahi hua / nahi mila' };
+}
+function renderStatus(el) {
+  const todayStr = todayKey(0);
+  const plan = (DATA.nextDayPlan || []).filter((r) => r && r.date)
+    .slice().sort((p, q) => (p.date < q.date ? -1 : p.date > q.date ? 1 : String(p.time || '').localeCompare(String(q.time || ''))));
+  if (!plan.length) {
+    el.innerHTML = `<div class="card reveal"><div class="hero-top"><h3>✅ Upload Status</h3><span class="pill">Koi plan nahi</span></div>
+      <p class="note">Abhi koi planned upload nahi hai, isliye status dikhane ko kuch nahi. Jab plan banege to yahan har upload ka status dikhega — hua to ✅, nahi hua to ❌.</p></div>`;
+    postRender(el);
+    return;
+  }
+  const byDate = {};
+  plan.forEach((r) => { (byDate[r.date] = byDate[r.date] || []).push(r); });
+  const dates = Object.keys(byDate).sort().reverse();
+  el.innerHTML = dates.map((d) => {
+    const rows = byDate[d].map((r) => ({ r, st: planStatusOf(r, todayStr) }));
+    const done = rows.filter((x) => x.st.s === 'done').length;
+    return `<div class="card reveal" style="margin-bottom:16px">
+      <div class="hero-top"><h3>✅ ${prettyDay(d)}${d === todayStr ? ' — Aaj' : d === todayKey(-1) ? ' — Kal' : ''}</h3><span class="pill ${done === rows.length ? 'live' : ''}">${done}/${rows.length} uploads hue</span></div>
+      <div class="tscroll" style="margin-top:12px">
+      <table class="cmp"><tr><th>Time (IST)</th><th>Kya post hoga tha</th><th>Playlist (YouTube)</th><th>Status</th></tr>
+      ${rows.map(({ r, st }) => `<tr><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.playlist || '—')}</td><td style="white-space:nowrap"><b>${st.label}</b></td></tr>`).join('')}
+      </table>
+      </div>
+    </div>`;
+  }).join('');
   postRender(el);
 }
 
@@ -1655,6 +1702,7 @@ const RENDERERS = {
   totals: renderTotals,
   nextday: renderNextDay,
   schedule: renderSchedule,
+  status: renderStatus,
   'playlists-enjoy': (el) => renderPlaylists(el, 'yt_enjoy'),
   'playlists-hindi': (el) => renderPlaylists(el, 'yt_hindi'),
   'acct-yt_enjoy': (el) => accountDetail(el, 'yt_enjoy', 'youtube', true),
