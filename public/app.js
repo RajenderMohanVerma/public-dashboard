@@ -611,8 +611,8 @@ function renderNextDay(el) {
     <div class="card reveal">
       <div class="hero-top"><h3>⏭️ Next Day — ${prettyDay(tomorrow)}</h3><span class="pill live">Kal ka plan</span></div>
       <div class="tscroll" style="margin-top:12px">
-      <table class="cmp"><tr><th>Date</th><th>Time (IST)</th><th>Kya post hoga</th><th>Kahan</th><th>Format</th></tr>
-      ${rows.map((r) => `<tr><td style="white-space:nowrap"><b>${prettyDay(r.date)}</b></td><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.where || '')}</td><td>${esc(r.kind || '')}</td></tr>`).join('')}
+      <table class="cmp"><tr><th>Date</th><th>Time (IST)</th><th>Kya post hoga</th><th>Kahan</th><th>Playlist (YouTube)</th><th>Format</th></tr>
+      ${rows.map((r) => `<tr><td style="white-space:nowrap"><b>${prettyDay(r.date)}</b></td><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.where || '')}</td><td>${esc(r.playlist || '—')}</td><td>${esc(r.kind || '')}</td></tr>`).join('')}
       </table>
       </div>
     </div>`;
