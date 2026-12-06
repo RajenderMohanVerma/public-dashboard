@@ -20,6 +20,7 @@ const PAGES = [
   { id: 'community', label: 'Community Posts', icon: '🗳️', title: 'Community Posts', sub: 'Dono YouTube channels ke community polls — day-wise, impressions, likes aur comments ke saath' },
   { id: 'daywise', label: 'Day-wise', icon: '📅', title: 'Day-wise Report', sub: 'Har din ke uploads, views, subscribers aur followers — per account' },
   { id: 'nextday', label: 'Next Day', icon: '⏭️', title: 'Next Day — Kal kya upload hoga', sub: 'Kal ke planned uploads — schedule ke hisaab se, video/Shorts ke saath' },
+  { id: 'schedule', label: 'Schedule', icon: '🗓️', title: 'Schedule — Aane wale saare planned uploads', sub: 'Date-wise poora plan — kis din, kitne baje, kya upload hoga aur kis playlist me' },
   { id: 'playlists-enjoy', label: 'Enjoy Playlists', icon: '▶️', title: 'YouTube Enjoy — Playlists', sub: 'Enjoy Multi Games ke saare public playlists — har playlist ki poori information' },
   { id: 'playlists-hindi', label: 'Hindi Playlists', icon: '▶️', title: 'YouTube Hindi — Playlists', sub: 'Hindi Studio @Hindi_Studio_00 ke saare public playlists — har playlist ki poori information' },
   { id: 'pooradekho', label: 'Poora Dekho', icon: '👀', title: 'Poora Dekho', sub: 'Abhi latest + saari pipelines ka schedule aur aaj ka status' },
@@ -521,7 +522,7 @@ function renderHome(el) {
   const small = [
     ['charts', '🏆', 'Top Charts'], ['hafta', '📊', 'Hafta Report'], ['goals', '🎯', 'Goals'],
     ['library', '🎬', 'Library'], ['compare', '⚖️', 'Compare'], ['alerts', '🔔', 'Alerts'],
-    ['planner', '🚀', 'Growth Planner'], ['community', '🗳️', 'Community Posts'],
+    ['planner', '🚀', 'Growth Planner'], ['community', '🗳️', 'Community Posts'], ['schedule', '🗓️', 'Schedule'],
     ['pooradekho', '👀', 'Poora Dekho'], ['settings', '⚙️', 'Settings'],
   ];
   el.innerHTML = `
@@ -616,6 +617,32 @@ function renderNextDay(el) {
       </table>
       </div>
     </div>`;
+  postRender(el);
+}
+
+/* ---------------- SCHEDULE — saare aane wale planned uploads, date-wise ---------------- */
+function renderSchedule(el) {
+  const today = todayKey(0);
+  const plan = (DATA.nextDayPlan || []).filter((r) => r && r.date && r.date >= today)
+    .slice().sort((p, q) => (p.date < q.date ? -1 : p.date > q.date ? 1 : String(p.time || '').localeCompare(String(q.time || ''))));
+  if (!plan.length) {
+    el.innerHTML = `<div class="card reveal"><div class="hero-top"><h3>🗓️ Schedule</h3><span class="pill">Koi plan nahi</span></div>
+      <p class="note">Abhi aane wale dinon ke liye koi upload plan nahi hai. Jab plan banege to yahan date-wise dikhega.</p></div>`;
+    postRender(el);
+    return;
+  }
+  const byDate = {};
+  plan.forEach((r) => { (byDate[r.date] = byDate[r.date] || []).push(r); });
+  const dayLabel = (d) => d === today ? 'Aaj' : d === todayKey(-1) ? 'Kal' : '';
+  el.innerHTML = Object.keys(byDate).sort().map((d) => `
+    <div class="card reveal" style="margin-bottom:16px">
+      <div class="hero-top"><h3>🗓️ ${prettyDay(d)}${dayLabel(d) ? ` — ${dayLabel(d)}` : ''}</h3><span class="pill${d === todayKey(-1) ? ' live' : ''}">${byDate[d].length} uploads</span></div>
+      <div class="tscroll" style="margin-top:12px">
+      <table class="cmp"><tr><th>Time (IST)</th><th>Kya post hoga</th><th>Kahan</th><th>Playlist (YouTube)</th><th>Format</th></tr>
+      ${byDate[d].map((r) => `<tr><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.where || '')}</td><td>${esc(r.playlist || '—')}</td><td>${esc(r.kind || '')}</td></tr>`).join('')}
+      </table>
+      </div>
+    </div>`).join('');
   postRender(el);
 }
 
@@ -1617,6 +1644,7 @@ const RENDERERS = {
   home: renderHome,
   totals: renderTotals,
   nextday: renderNextDay,
+  schedule: renderSchedule,
   'playlists-enjoy': (el) => renderPlaylists(el, 'yt_enjoy'),
   'playlists-hindi': (el) => renderPlaylists(el, 'yt_hindi'),
   'acct-yt_enjoy': (el) => accountDetail(el, 'yt_enjoy', 'youtube', true),
