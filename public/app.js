@@ -597,8 +597,17 @@ function maxPartOf(vids, titleIncludes) {
 }
 function renderNextDay(el) {
   const tomorrow = todayKey(-1);
-  const rows = (DATA.nextDayPlan || []).filter((r) => r && r.date === tomorrow);
-  if (!rows.length) {
+  const today = todayKey(0);
+  const plan = (DATA.nextDayPlan || []).filter((r) => r && r.date).slice().sort((p, q) => (p.date < q.date ? -1 : p.date > q.date ? 1 : String(p.time || '').localeCompare(String(q.time || ''))));
+  const tmr = plan.filter((r) => r.date === tomorrow);
+  const badge = (r) => r.date === tomorrow ? '<span class="pill live">Kal</span>' : r.date === today ? '<span class="pill">Aaj</span>' : '<span class="pill">Upcoming</span>';
+  const tableFor = (rows) => `
+      <div class="tscroll" style="margin-top:12px">
+      <table class="cmp"><tr><th>Date</th><th>Time (IST)</th><th>Kya upload hoga</th><th>Kahan</th><th>Format</th><th>Status</th></tr>
+      ${rows.map((r) => `<tr${r.date === tomorrow ? ' style="background:rgba(52,211,153,.08)"' : ''}><td style="white-space:nowrap"><b>${prettyDay(r.date)}</b></td><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.where || '')}</td><td>${esc(r.kind || '')}</td><td>${badge(r)}</td></tr>`).join('')}
+      </table>
+      </div>`;
+  if (!plan.length) {
     el.innerHTML = `
     <div class="card reveal">
       <div class="hero-top"><h3>⏭️ Kal — ${prettyDay(tomorrow)}</h3><span class="pill">Koi plan nahi</span></div>
@@ -609,12 +618,12 @@ function renderNextDay(el) {
   }
   el.innerHTML = `
     <div class="card reveal">
-      <div class="hero-top"><h3>⏭️ Kal — ${prettyDay(tomorrow)}</h3><span class="pill live">Scheduled plan</span></div>
-      <div class="tscroll" style="margin-top:12px">
-      <table class="cmp"><tr><th>Time (IST)</th><th>Kya upload hoga</th><th>Kahan</th><th>Format</th></tr>
-      ${rows.map((r) => `<tr><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.where || '')}</td><td>${esc(r.kind || '')}</td></tr>`).join('')}
-      </table>
-      </div>
+      <div class="hero-top"><h3>⏭️ Kal — ${prettyDay(tomorrow)}</h3><span class="pill live">${tmr.length} plan set hai</span></div>
+      ${tmr.length ? tableFor(tmr) : '<p class="note" style="margin-top:10px">Kal ke liye abhi koi upload plan nahi hai.</p>'}
+    </div>
+    <div class="card reveal" style="margin-top:16px">
+      <div class="hero-top"><h3>📋 Poora Plan — Aane wale din</h3><span class="pill">${plan.length} uploads planned</span></div>
+      ${tableFor(plan)}
     </div>`;
   postRender(el);
 }
