@@ -625,6 +625,23 @@ function renderPlaylists(el, key) {
   const playlists = (DATA.playlists || []).filter((pl) => pl.accountKey === key);
   const trackedById = {};
   videosOf(key).forEach((v) => { if (v.videoId) trackedById[v.videoId] = v; });
+  // Standing rule (Rajender, 2026-12-06): jis playlist me sabse latest upload
+  // hua hai, wahi playlist page par sabse upar — har sync ke saath khud sort.
+  const latestOf = (pl) => {
+    let mx = null;
+    (pl.videoIds || []).forEach((id) => {
+      const tv = trackedById[id];
+      if (tv && tv.publishedAt) { const t = new Date(tv.publishedAt).getTime(); if (mx == null || t > mx) mx = t; }
+    });
+    return mx;
+  };
+  playlists.sort((p, q) => {
+    const lp = latestOf(p), lq = latestOf(q);
+    if (lp == null && lq == null) return 0;
+    if (lp == null) return 1;
+    if (lq == null) return -1;
+    return lq - lp;
+  });
   const card = (pl) => {
     const memberIds = pl.videoIds || [];
     const shortSet = new Set(pl.shortIds || []);
