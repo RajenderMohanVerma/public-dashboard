@@ -675,6 +675,7 @@ function planStatusOf(r, todayStr) {
   if (r.date === todayStr && now < t) return { s: 'today', label: '⏳ Aaj hona hai' };
   return { s: 'missed', label: '❌ Nahi hua / nahi mila' };
 }
+let stDay = null; // Upload Status page: selected day (default = aaj)
 function renderStatus(el) {
   const todayStr = todayKey(0);
   const plan = (DATA.nextDayPlan || []).filter((r) => r && r.date)
@@ -685,21 +686,25 @@ function renderStatus(el) {
     postRender(el);
     return;
   }
-  const byDate = {};
-  plan.forEach((r) => { (byDate[r.date] = byDate[r.date] || []).push(r); });
-  const dates = Object.keys(byDate).sort().reverse();
-  el.innerHTML = dates.map((d) => {
-    const rows = byDate[d].map((r) => ({ r, st: planStatusOf(r, todayStr) }));
-    const done = rows.filter((x) => x.st.s === 'done').length;
-    return `<div class="card reveal" style="margin-bottom:16px">
-      <div class="hero-top"><h3>✅ ${prettyDay(d)}${d === todayStr ? ' — Aaj' : d === todayKey(-1) ? ' — Kal' : ''}</h3><span class="pill ${done === rows.length ? 'live' : ''}">${done}/${rows.length} uploads hue</span></div>
+  const dates = [...new Set(plan.map((r) => r.date))].sort();
+  if (!stDay || !dates.includes(stDay)) stDay = dates.includes(todayStr) ? todayStr : dates[dates.length - 1];
+  const chip = (d) => {
+    const label = d === todayStr ? 'Aaj' : d === todayKey(-1) ? 'Kal' : new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'short' }).format(new Date(d + 'T12:00:00+05:30'));
+    const dt = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00+05:30'));
+    return `<button class="btn ${d === stDay ? '' : 'ghost'}" data-stday="${d}" style="white-space:nowrap">${label} • ${dt}</button>`;
+  };
+  const filterHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${dates.map(chip).join('')}</div>`;
+  const rows = plan.filter((r) => r.date === stDay).map((r) => ({ r, st: planStatusOf(r, todayStr) }));
+  const done = rows.filter((y) => y.st.s === 'done').length;
+  el.innerHTML = filterHtml + `<div class="card reveal">
+      <div class="hero-top"><h3>✅ Upload Status — ${prettyDay(stDay)}${stDay === todayStr ? ' (Aaj)' : ''}</h3><span class="pill ${done === rows.length ? 'live' : ''}">${done}/${rows.length} uploads hue</span></div>
       <div class="tscroll" style="margin-top:12px">
       <table class="cmp"><tr><th>Time (IST)</th><th>Kya post hoga tha</th><th>Playlist (YouTube)</th><th>Status</th></tr>
       ${rows.map(({ r, st }) => `<tr><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.playlist || '—')}</td><td style="white-space:nowrap"><b>${st.label}</b></td></tr>`).join('')}
       </table>
       </div>
     </div>`;
-  }).join('');
+  $$('[data-stday]', el).forEach((b) => (b.onclick = () => { stDay = b.dataset.stday; renderStatus(el); window.scrollTo({ top: 0 }); }));
   postRender(el);
 }
 
