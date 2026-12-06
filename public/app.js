@@ -599,36 +599,10 @@ function maxPartOf(vids, titleIncludes) {
 }
 function renderNextDay(el) {
   const tomorrow = todayKey(-1);
-  const nextPart = (keys, inc) => {
-    const mx = maxPartOf((DATA.videos || []).filter((v) => keys.includes(v.accountKey)), inc);
-    return mx == null ? null : mx + 1;
-  };
-  const rows = [
-    { time: '7:00 AM – 7:00 PM', what: 'Skibidi Toilet Shorts — roz 10, har 1 ghante 20 minute par', where: 'YouTube Hindi @Hindi_Studio_00', kind: 'Shorts (9:16)' },
-    { time: '8:00 AM', what: `Panchayat Season 5 — Part ${nextPart(['ig_enjoy', 'ig_hindi'], 'panchayat') || '—'} (tracked hisaab se)`, where: 'Instagram dono accounts', kind: 'Reel (16:9 landscape)' },
-    { time: '8:00 AM', what: 'Skibidi Toilet Reel — roz 1', where: 'Instagram Enjoy @enjoy_multi_games', kind: 'Reel (9:16)' },
-    { time: '8:47 AM', what: 'OddBloxx Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
-    { time: '9:50 AM', what: 'Skibidi Toilet Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
-    { time: '11:00 AM', what: `Main Tenu Phir Milangi — Part ${nextPart(ACCOUNT_ORDER, 'main tenu') || '—'} (tracked hisaab se)`, where: 'Chaaron accounts', kind: 'Video/Reel (16:9)' },
-    { time: '11:00 AM', what: 'OddBloxx Reel', where: 'Instagram Enjoy @enjoy_multi_games', kind: 'Reel (9:16)' },
-    { time: '12:30 PM', what: 'Skibidi Toilet Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
-    { time: '1:30 PM', what: 'OddBloxx Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
-    { time: '3:00 PM', what: 'OddBloxx Reel', where: 'Instagram Enjoy @enjoy_multi_games', kind: 'Reel (9:16)' },
-    { time: '4:00 PM', what: 'Main Tenu Phir Milangi — agla Part', where: 'Chaaron accounts', kind: 'Video/Reel (16:9)' },
-    { time: '4:30 PM', what: 'Skibidi Toilet Reel', where: 'Instagram Hindi @hindi_studio_0', kind: 'Reel (9:16)' },
-    { time: '6:00 PM', what: 'Panchayat Season 5 — agla Part', where: 'Instagram dono accounts', kind: 'Reel (16:9 landscape)' },
-    { time: '8:33 PM', what: `GTA 5 — Part ${nextPart(ACCOUNT_ORDER, 'gta 5') || '—'} (tracked hisaab se)`, where: 'Chaaron accounts', kind: 'Short/Reel (9:16)' },
-    { time: 'Har 2 ghante', what: 'Community image poll — naya random topic', where: 'YouTube dono channels', kind: 'Community post' },
-  ];
   el.innerHTML = `
     <div class="card reveal">
-      <div class="hero-top"><h3>⏭️ Kal — ${prettyDay(tomorrow)}</h3><span class="pill live">Planned schedule</span></div>
-      <p class="note">Ye kal ka planned upload schedule hai — wahi pipelines jo roz chalti hain. Part numbers tracked uploads se nikale gaye hain; koi slot limit/verification ki wajah se ruk sakta hai, isliye ye plan hai, guarantee nahi.</p>
-      <div class="tscroll" style="margin-top:12px">
-      <table class="cmp"><tr><th>Time (IST)</th><th>Kya upload hoga</th><th>Kahan</th><th>Format</th></tr>
-      ${rows.map((r) => `<tr><td style="white-space:nowrap"><b>${esc(r.time)}</b></td><td>${esc(r.what)}</td><td>${esc(r.where)}</td><td>${esc(r.kind)}</td></tr>`).join('')}
-      </table>
-      </div>
+      <div class="hero-top"><h3>⏭️ Kal — ${prettyDay(tomorrow)}</h3><span class="pill">Koi plan nahi</span></div>
+      <p class="note">Abhi kal ke liye koi upload plan nahi banaya gaya hai. Jab plan banege to yahan dikhega.</p>
     </div>`;
   postRender(el);
 }
