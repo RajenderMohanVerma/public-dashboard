@@ -1612,7 +1612,24 @@ function buildNav() {
   $('#bottomNav').innerHTML = BOTTOM_TABS.map((id) => { const p = PAGES.find((x) => x.id === id); return `<button class="nav-item ${p.id === page ? 'active' : ''}" data-page="${p.id}"><span class="ic">${p.icon}</span>${p.label}</button>`; }).join('');
   $$('.nav-item').forEach((b) => (b.onclick = () => { page = b.dataset.page; location.hash = page; render(); window.scrollTo({ top: 0 }); }));
 }
+const navStack = [];
+let lastRenderedPage = null;
+let goingBack = false;
 function render() {
+  if (lastRenderedPage && lastRenderedPage !== page && !goingBack) navStack.push(lastRenderedPage);
+  goingBack = false;
+  lastRenderedPage = page;
+  const bb = $('#backBtnTop');
+  if (bb) {
+    bb.style.display = page === 'home' ? 'none' : '';
+    bb.onclick = () => {
+      goingBack = true;
+      page = navStack.pop() || 'home';
+      location.hash = page;
+      render();
+      window.scrollTo({ top: 0 });
+    };
+  }
   buildNav();
   const meta = PAGES.find((p) => p.id === page) || EXTRA_PAGES[page] || PAGES[0];
   $('#pageTitle').textContent = meta.title;
