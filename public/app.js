@@ -687,24 +687,25 @@ function renderStatus(el) {
     return;
   }
   const dates = [...new Set(plan.map((r) => r.date))].sort();
-  if (!stDay || !dates.includes(stDay)) stDay = dates.includes(todayStr) ? todayStr : dates[dates.length - 1];
-  const chip = (d) => {
-    const label = d === todayStr ? 'Aaj' : d === todayKey(-1) ? 'Kal' : new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'short' }).format(new Date(d + 'T12:00:00+05:30'));
-    const dt = new Intl.DateTimeFormat('en-IN', { timeZone: TZ, day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00+05:30'));
-    return `<button class="btn ${d === stDay ? '' : 'ghost'}" data-stday="${d}" style="white-space:nowrap">${label} • ${dt}</button>`;
-  };
-  const filterHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${dates.map(chip).join('')}</div>`;
+  if (!stDay) stDay = dates.includes(todayStr) ? todayStr : dates[dates.length - 1];
+  // Calendar dropdown (Rajender, 2026-12-08): click karo, calendar khulega,
+  // date chuno, usi din ka status dikhega.
+  const filterHtml = `<div class="controls" style="margin-bottom:14px;align-items:center"><label for="stDatePick" style="font-weight:700">📅 Date chuno:</label><input type="date" id="stDatePick" value="${stDay}" min="${dates[0]}" max="${dates[dates.length - 1]}"></div>`;
   const rows = plan.filter((r) => r.date === stDay).map((r) => ({ r, st: planStatusOf(r, todayStr) }));
   const done = rows.filter((y) => y.st.s === 'done').length;
-  el.innerHTML = filterHtml + `<div class="card reveal">
+  el.innerHTML = filterHtml + (rows.length ? `<div class="card reveal">
       <div class="hero-top"><h3>✅ Upload Status — ${prettyDay(stDay)}${stDay === todayStr ? ' (Aaj)' : ''}</h3><span class="pill ${done === rows.length ? 'live' : ''}">${done}/${rows.length} uploads hue</span></div>
       <div class="tscroll" style="margin-top:12px">
       <table class="cmp"><tr><th>Time (IST)</th><th>Kya post hoga tha</th><th>Playlist (YouTube)</th><th>Status</th></tr>
       ${rows.map(({ r, st }) => `<tr><td style="white-space:nowrap"><b>${esc(r.time || '')}</b></td><td>${esc(r.what || '')}</td><td>${esc(r.playlist || '—')}</td><td style="white-space:nowrap"><b>${st.label}</b></td></tr>`).join('')}
       </table>
       </div>
-    </div>`;
-  $$('[data-stday]', el).forEach((b) => (b.onclick = () => { stDay = b.dataset.stday; renderStatus(el); window.scrollTo({ top: 0 }); }));
+    </div>` : `<div class="card reveal">
+      <div class="hero-top"><h3>✅ Upload Status — ${prettyDay(stDay)}${stDay === todayStr ? ' (Aaj)' : ''}</h3><span class="pill">Koi plan nahi</span></div>
+      <p class="note">Is din ke liye koi planned upload nahi hai. Upar calendar se dusri date chun ke dekho.</p>
+    </div>`);
+  const pick = el.querySelector('#stDatePick');
+  if (pick) pick.onchange = () => { if (pick.value) { stDay = pick.value; renderStatus(el); } };
   postRender(el);
 }
 
