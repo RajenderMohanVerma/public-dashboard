@@ -41,7 +41,7 @@ const EXTRA_PAGES = {
   'acct-yt_enjoy': { title: 'YouTube — Enjoy Multi Games', sub: '@enjoy_multi_games — poora detail' },
   'acct-yt_hindi': { title: 'YouTube — Hindi Studio', sub: '@Hindi_Studio_00 — poora detail' },
   'acct-ig_enjoy': { title: 'Instagram — Enjoy Multi Games', sub: '@enjoy_multi_games — poora detail' },
-  'acct-ig_hindi': { title: 'Instagram — Hindi Studio', sub: '@hindi_studio_0 — poora detail' },
+  'acct-ig_hindi': { title: 'Instagram — Hindi Studio', sub: '@hindi_studio_11 — poora detail' },
 };
 const isKnownPage = (id) => PAGES.some((p) => p.id === id) || !!EXTRA_PAGES[id];
 
@@ -50,7 +50,7 @@ const ACCOUNT_META = {
   yt_enjoy: { name: 'Enjoy Multi Games', handle: '@enjoy_multi_games', platform: 'youtube', color: '#ff4e45', initials: 'EM' },
   yt_hindi: { name: 'Hindi Studio', handle: '@Hindi_Studio_00', platform: 'youtube', color: '#f59e0b', initials: 'HS' },
   ig_enjoy: { name: 'Enjoy Multi Games', handle: '@enjoy_multi_games', platform: 'instagram', color: '#ec4899', initials: 'EM' },
-  ig_hindi: { name: 'Hindi Studio', handle: '@hindi_studio_0', platform: 'instagram', color: '#8b5cf6', initials: 'HS' },
+  ig_hindi: { name: 'Hindi Studio', handle: '@hindi_studio_11', platform: 'instagram', color: '#8b5cf6', initials: 'HS' },
 };
 const MILESTONES = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
 

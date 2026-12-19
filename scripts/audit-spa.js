@@ -176,7 +176,7 @@ const istDay = (offset) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ko
   /* ---------- instagram ---------- */
   await goto('instagram');
   v = viewHtml();
-  check('both IG accounts listed', (v.match(/acct-head/g) || []).length >= 2 && v.includes('@hindi_studio_0'));
+  check('both IG accounts listed', (v.match(/acct-head/g) || []).length >= 2 && v.includes('@hindi_studio_11'));
   check('honest IG explainer', v.includes('Instagram does not publish'));
   view().querySelector('[data-open="ig_enjoy"]').click();
   await sleep(400);
