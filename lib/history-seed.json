@@ -4596,6 +4596,34 @@
       "comments": null,
       "thumbnail": null,
       "kind": "reel"
+    },
+    {
+      "id": "instagram:DhM4hqEzgj9",
+      "accountKey": "ig_enjoy",
+      "platform": "instagram",
+      "videoId": "DhM4hqEzgj9",
+      "title": "Aaj main khud taxi chala raha hoon! 🚖 Pickup, overtake, highway speed, trip complete",
+      "link": "https://www.instagram.com/p/DhM4hqEzgj9/",
+      "publishedAt": "2026-12-21T06:55:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
+    },
+    {
+      "id": "instagram:DhM5Y_YTxzt",
+      "accountKey": "ig_hindi",
+      "platform": "instagram",
+      "videoId": "DhM5Y_YTxzt",
+      "title": "Aaj main khud taxi chala raha hoon! 🚖 Pickup, overtake, highway speed, trip complete",
+      "link": "https://www.instagram.com/p/DhM5Y_YTxzt/",
+      "publishedAt": "2026-12-21T07:05:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
     }
   ],
   "history": [
@@ -4877,12 +4905,12 @@
   ],
   "accounts": {
     "ig_enjoy": {
-      "followers": 87,
-      "recordedAt": "2026-12-06T08:50:00.000Z"
+      "followers": 96,
+      "recordedAt": "2026-12-21T07:10:00.000Z"
     },
     "ig_hindi": {
-      "followers": 12,
-      "recordedAt": "2026-12-06T09:38:00.000Z"
+      "followers": 55,
+      "recordedAt": "2026-12-21T07:10:00.000Z"
     }
   },
   "nextDayPlan": [
@@ -4976,11 +5004,11 @@
     },
     {
       "date": "2026-12-21",
-      "time": "11:00 AM",
-      "what": "Jojo Ki Ghar Wapsi | Part 2",
-      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "time": "12:30 PM",
+      "what": "In This World, Your Hair Is Your Power, And I'm Bald",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (playlist me), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
-      "playlist": "Sabu Tabu Toons - Hindi Cartoon"
+      "playlist": "OddBloxx - Roblox Story Shorts"
     },
     {
       "date": "2026-12-21",
@@ -5007,7 +5035,15 @@
       "playlist": "Bus Driving Simulator Gameplay - Indian Bus Driver"
     },
     {
-      "date": "2026-12-21",
+      "date": "2026-12-22",
+      "time": "10:00 AM",
+      "what": "Forza Horizon Realistic Car Driving Gameplay",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Forza Horizon Car Driving Gameplay Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Forza Horizon Car Driving Gameplay Shorts"
+    },
+    {
+      "date": "2026-12-23",
       "time": "10:00 AM",
       "what": "ETS2 Tata Tipper Truck Driving Gameplay",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Forza Horizon Car Driving Gameplay Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
@@ -6037,14 +6073,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Mr Indian Hacker - Science Experiment Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Mr Indian Hacker - Science Experiment Shorts"
-    },
-    {
-      "date": "2026-12-26",
-      "time": "12:30 PM",
-      "what": "You Get Stronger Every Hour, And I'm AFK For 10 Years",
-      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (playlist me), Instagram @enjoy_multi_games + @hindi_studio_11",
-      "kind": "Short / Reel",
-      "playlist": "OddBloxx - Roblox Story Shorts"
     }
   ]
 }
