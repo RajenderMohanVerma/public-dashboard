@@ -4750,6 +4750,62 @@
       "comments": 1,
       "thumbnail": null,
       "kind": "reel"
+    },
+    {
+      "id": "youtube:Css6GmOuDBk",
+      "accountKey": "yt_enjoy",
+      "platform": "youtube",
+      "videoId": "Css6GmOuDBk",
+      "title": "Biwi Ke Liye 6000 Ped Lagaye 😢 Asli Pyaar Ki Kahani | Emotional Story",
+      "link": "https://www.youtube.com/shorts/Css6GmOuDBk",
+      "publishedAt": "2026-12-22T05:45:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": "https://i.ytimg.com/vi/Css6GmOuDBk/hqdefault.jpg",
+      "kind": "short"
+    },
+    {
+      "id": "youtube:F7cGQjSCI5Y",
+      "accountKey": "yt_hindi",
+      "platform": "youtube",
+      "videoId": "F7cGQjSCI5Y",
+      "title": "Biwi Ke Liye 6000 Ped Lagaye 😢 Asli Pyaar Ki Kahani | Emotional Story",
+      "link": "https://www.youtube.com/shorts/F7cGQjSCI5Y",
+      "publishedAt": "2026-12-22T05:55:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": "https://i.ytimg.com/vi/F7cGQjSCI5Y/hqdefault.jpg",
+      "kind": "short"
+    },
+    {
+      "id": "instagram:DhPXDqtz9g0",
+      "accountKey": "ig_enjoy",
+      "platform": "instagram",
+      "videoId": "DhPXDqtz9g0",
+      "title": "Biwi Ke Liye 6000 Ped Lagaye 😢 Asli Pyaar Ki Kahani | Emotional Story",
+      "link": "https://www.instagram.com/p/DhPXDqtz9g0/",
+      "publishedAt": "2026-12-22T06:05:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
+    },
+    {
+      "id": "instagram:DhPYD95zQwf",
+      "accountKey": "ig_hindi",
+      "platform": "instagram",
+      "videoId": "DhPYD95zQwf",
+      "title": "Biwi Ke Liye 6000 Ped Lagaye 😢 Asli Pyaar Ki Kahani | Emotional Story",
+      "link": "https://www.instagram.com/p/DhPYD95zQwf/",
+      "publishedAt": "2026-12-22T06:10:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
     }
   ],
   "history": [
@@ -6191,6 +6247,46 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Forza Horizon Car Driving Gameplay Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Forza Horizon Car Driving Gameplay Shorts"
+    },
+    {
+      "date": "2026-12-23",
+      "time": "11:00 AM",
+      "what": "Japan Oshiya — Train Me Dhakka Dene Ki Naukri",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Emotional Story Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Emotional Story Shorts"
+    },
+    {
+      "date": "2026-12-24",
+      "time": "11:00 AM",
+      "what": "Ek Sadak Par Basa Sheher — Mountain Ridge Town",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Emotional Story Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Emotional Story Shorts"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "11:00 AM",
+      "what": "Indian Army Ka Helicopter Pul — 1971 Ki Kahani",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Emotional Story Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Emotional Story Shorts"
+    },
+    {
+      "date": "2026-12-26",
+      "time": "11:00 AM",
+      "what": "Punch Monkey Aur Uska Orange Khilona",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Emotional Story Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Emotional Story Shorts"
+    },
+    {
+      "date": "2026-12-27",
+      "time": "11:00 AM",
+      "what": "WhatsApp SIM Binding Rule Explained",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Emotional Story Shorts playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Emotional Story Shorts"
     }
   ]
 }
