@@ -5226,6 +5226,62 @@
       "comments": 1,
       "thumbnail": null,
       "kind": "reel"
+    },
+    {
+      "id": "youtube:km_-WZscy5Y",
+      "accountKey": "yt_enjoy",
+      "platform": "youtube",
+      "videoId": "km_-WZscy5Y",
+      "title": "Ghar Par Veg Pizza Kaise Banaye 🍕 Bazaar Jaisa Cheese Pizza Recipe | Homemade Pizza Recipe in Hindi",
+      "link": "https://www.youtube.com/shorts/km_-WZscy5Y",
+      "publishedAt": "2026-12-25T11:32:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": "https://i.ytimg.com/vi/km_-WZscy5Y/hqdefault.jpg",
+      "kind": "short"
+    },
+    {
+      "id": "youtube:nKvouW5Ni9g",
+      "accountKey": "yt_hindi",
+      "platform": "youtube",
+      "videoId": "nKvouW5Ni9g",
+      "title": "Ghar Par Veg Pizza Kaise Banaye 🍕 Bazaar Jaisa Cheese Pizza Recipe | Homemade Pizza Recipe in Hindi",
+      "link": "https://www.youtube.com/shorts/nKvouW5Ni9g",
+      "publishedAt": "2026-12-25T11:40:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": "https://i.ytimg.com/vi/nKvouW5Ni9g/hqdefault.jpg",
+      "kind": "short"
+    },
+    {
+      "id": "instagram:DhXticbTv9V",
+      "accountKey": "ig_hindi",
+      "platform": "instagram",
+      "videoId": "DhXticbTv9V",
+      "title": "Ghar Par Veg Pizza Kaise Banaye 🍕 Bazaar Jaisa Cheese Pizza Recipe | Homemade Pizza Recipe in Hindi",
+      "link": "https://www.instagram.com/p/DhXticbTv9V/",
+      "publishedAt": "2026-12-25T11:50:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
+    },
+    {
+      "id": "instagram:DhXuDEtTKDY",
+      "accountKey": "ig_enjoy",
+      "platform": "instagram",
+      "videoId": "DhXuDEtTKDY",
+      "title": "Ghar Par Veg Pizza Kaise Banaye 🍕 Bazaar Jaisa Cheese Pizza Recipe | Homemade Pizza Recipe in Hindi",
+      "link": "https://www.instagram.com/p/DhXuDEtTKDY/",
+      "publishedAt": "2026-12-25T11:57:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
     }
   ],
   "history": [
@@ -5621,9 +5677,329 @@
       "playlist": "Bus Driving Simulator Gameplay - Indian Bus Driver"
     },
     {
-      "date": "2026-12-22",
-      "time": "4:00 PM",
-      "what": "New FORBIDDEN Secrets & Bugs in SUPER BEAR ADVENTURE Gameplay Walkthrough",
+      "date": "2026-12-30",
+      "time": "5:00 PM",
+      "what": "Game name: SAKURA STRIKE (Roblox)",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2026-12-31",
+      "time": "5:00 PM",
+      "what": "New Roblox Game",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-01",
+      "time": "5:00 PM",
+      "what": "The Crystalline Lagoon NEW Level in SUPER BEAR ADVENTURE Update 13.0.0",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-02",
+      "time": "5:00 PM",
+      "what": "All New Secret Chests in The Crystalline Lagoon SUPER BEAR ADVENTURE Gameplay Walkthrough",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-03",
+      "time": "5:00 PM",
+      "what": "NEW Level The Crystalline lagoon Update 13.0 in SUPER BEAR ADVENTURE",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-04",
+      "time": "5:00 PM",
+      "what": "FORBIDDEN Secrets Chest in SUPER BEAR ADVENTURE Gameplay Walkthrough",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-05",
+      "time": "5:00 PM",
+      "what": "Spot the Hidden Baaren in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-06",
+      "time": "5:00 PM",
+      "what": "Hide and Seek Mysterious Yeti in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-07",
+      "time": "5:00 PM",
+      "what": "Spikes Trap Who Wins? in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-08",
+      "time": "5:00 PM",
+      "what": "Vehicles Ramp in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-09",
+      "time": "5:00 PM",
+      "what": "Why SBA Blocked This Secret in The Backroom - SUPER BEAR ADVENTURE",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-10",
+      "time": "5:00 PM",
+      "what": "SpongeBob New Basement Chest in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-11",
+      "time": "5:00 PM",
+      "what": "Tristopio ate Baaren to complete the Mission in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-12",
+      "time": "5:00 PM",
+      "what": "I Finally Saved the Frozen Shika.. Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-13",
+      "time": "5:00 PM",
+      "what": "Baaren Found Real Icebound Shika in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-14",
+      "time": "5:00 PM",
+      "what": "The Ghost Trapped Baaren in the Secret Backroom Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-15",
+      "time": "5:00 PM",
+      "what": "Shika got another life from Baaren Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-16",
+      "time": "5:00 PM",
+      "what": "Tristopio Helped baaren for instant victory in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-17",
+      "time": "5:00 PM",
+      "what": "Tristopio ate Baaren for the win in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-18",
+      "time": "5:00 PM",
+      "what": "Gugugaga Penguin Found a Secret Chest in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-19",
+      "time": "5:00 PM",
+      "what": "Lava Slider in Snow Valley Mission Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-20",
+      "time": "5:00 PM",
+      "what": "Barren Bear Teleported Through the Secret Worlds in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-21",
+      "time": "5:00 PM",
+      "what": "Barren Kind of Nightmare in the Backroom Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-22",
+      "time": "5:00 PM",
+      "what": "Under the Ice Lake Baaren Turned into Snow Bear in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-23",
+      "time": "5:00 PM",
+      "what": "#mlbb",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-24",
+      "time": "5:00 PM",
+      "what": "#mlbb",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-25",
+      "time": "5:00 PM",
+      "what": "#mlbb",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-26",
+      "time": "5:00 PM",
+      "what": "Power 1 Mortis Prestige (NO TEAMING)",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-27",
+      "time": "5:00 PM",
+      "what": "Going Inside the Pyramid in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-28",
+      "time": "5:00 PM",
+      "what": "Backroom Basement Secret Chest in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-29",
+      "time": "5:00 PM",
+      "what": "TOP 10 FORBIDDEN Secrets & Bugs in SUPER BEAR ADVENTURE",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-30",
+      "time": "5:00 PM",
+      "what": "Purple Honey Bear in the Desert Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-01-31",
+      "time": "5:00 PM",
+      "what": "Basement Secret Sewers in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-02-01",
+      "time": "5:00 PM",
+      "what": "Rainbow Bear Enter the Secret Igloo in the hive Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-02-02",
+      "time": "5:00 PM",
+      "what": "Forbidden Way of Complete the Mission in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-02-03",
+      "time": "5:00 PM",
+      "what": "Secret Easter Egg in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-02-04",
+      "time": "5:00 PM",
+      "what": "Forbidden Secrets and Bugs in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-02-05",
+      "time": "5:00 PM",
+      "what": "Secret Way of Climb Golden Statue in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-02-06",
+      "time": "5:00 PM",
+      "what": "Baaren Brothers Saddest Story in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-02-07",
+      "time": "5:00 PM",
+      "what": "Sneaky Ghost in Super Bear Adventure",
+      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
+      "kind": "Short / Reel",
+      "playlist": "Buddy Fun Gaming - Roblox Shorts"
+    },
+    {
+      "date": "2027-02-08",
+      "time": "5:00 PM",
+      "what": "Kind of Nightmare in Super Bear Adventure",
       "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
       "kind": "Short / Reel",
       "playlist": "Buddy Fun Gaming - Roblox Shorts"
@@ -5661,14 +6037,6 @@
       "playlist": "OddBloxx - Roblox Story Shorts"
     },
     {
-      "date": "2026-12-31",
-      "time": "5:00 PM",
-      "what": "All New Secret Chests in The Crystalline Lagoon SUPER BEAR ADVENTURE Gameplay Walkthrough",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-03",
       "time": "8:00 AM",
       "what": "A Rainy Road Full of Unexpected Challenges!",
@@ -5693,14 +6061,6 @@
       "playlist": "OddBloxx - Roblox Story Shorts"
     },
     {
-      "date": "2027-01-01",
-      "time": "4:00 PM",
-      "what": "NEW Level The Crystalline lagoon Update 13.0 in SUPER BEAR ADVENTURE",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-04",
       "time": "8:00 AM",
       "what": "This 140+ KM/H Overtake Turned Into a Disaster!",
@@ -5715,14 +6075,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-02",
-      "time": "4:00 PM",
-      "what": "FORBIDDEN Secrets Chest in SUPER BEAR ADVENTURE Gameplay Walkthrough",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-05",
@@ -5741,14 +6093,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-03",
-      "time": "4:00 PM",
-      "what": "Spot the Hidden Baaren in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-06",
       "time": "8:00 AM",
       "what": "The Fire Truck Had Other Plans... My Bus Wasn't Ready!",
@@ -5763,14 +6107,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-04",
-      "time": "4:00 PM",
-      "what": "Hide and Seek Mysterious Yeti in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-07",
@@ -5789,14 +6125,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-05",
-      "time": "4:00 PM",
-      "what": "Spikes Trap Who Wins? in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-08",
       "time": "8:00 AM",
       "what": "Big Trucks, Small Gaps & Zero Patience!",
@@ -5811,14 +6139,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-06",
-      "time": "4:00 PM",
-      "what": "Vehicles Ramp in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-09",
@@ -5837,14 +6157,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-07",
-      "time": "4:00 PM",
-      "what": "Why SBA Blocked This Secret in The Backroom - SUPER BEAR ADVENTURE",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-10",
       "time": "8:00 AM",
       "what": "Traffic Was So Bad, I Had to Find Another Way!",
@@ -5859,14 +6171,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-08",
-      "time": "4:00 PM",
-      "what": "SpongeBob New Basement Chest in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-11",
@@ -5885,14 +6189,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-09",
-      "time": "4:00 PM",
-      "what": "Tristopio ate Baaren to complete the Mission in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-12",
       "time": "8:00 AM",
       "what": "I Picked the Wrong Lane at the Worst Moment!",
@@ -5907,14 +6203,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-10",
-      "time": "4:00 PM",
-      "what": "I Finally Saved the Frozen Shika.. Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-13",
@@ -5933,14 +6221,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-11",
-      "time": "4:00 PM",
-      "what": "Baaren Found Real Icebound Shika in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-14",
       "time": "8:00 AM",
       "what": "Heavy Traffic, Tight Spaces & One Big Challenge!",
@@ -5955,14 +6235,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-12",
-      "time": "4:00 PM",
-      "what": "The Ghost Trapped Baaren in the Secret Backroom Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-15",
@@ -5981,14 +6253,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-13",
-      "time": "4:00 PM",
-      "what": "Shika got another life from Baaren Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-16",
       "time": "8:00 AM",
       "what": "The Road Turned Into A Survival Challenge!",
@@ -6003,14 +6267,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-14",
-      "time": "4:00 PM",
-      "what": "Tristopio Helped baaren for instant victory in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-17",
@@ -6029,14 +6285,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-15",
-      "time": "4:00 PM",
-      "what": "Tristopio ate Baaren for the win in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-18",
       "time": "8:00 AM",
       "what": "Bro Forgot to Check His Turning Radius!",
@@ -6051,14 +6299,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-16",
-      "time": "4:00 PM",
-      "what": "Gugugaga Penguin Found a Secret Chest in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-19",
@@ -6077,14 +6317,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-17",
-      "time": "4:00 PM",
-      "what": "Lava Slider in Snow Valley Mission Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-20",
       "time": "8:00 AM",
       "what": "I Took the Wrong Road and Found a Police Barrier!",
@@ -6099,14 +6331,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-18",
-      "time": "4:00 PM",
-      "what": "Barren Bear Teleported Through the Secret Worlds in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-21",
@@ -6125,14 +6349,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-19",
-      "time": "4:00 PM",
-      "what": "Barren Kind of Nightmare in the Backroom Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-22",
       "time": "8:00 AM",
       "what": "The Railway Gate Closed at the WORST Moment!",
@@ -6147,14 +6363,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-20",
-      "time": "4:00 PM",
-      "what": "Under the Ice Lake Baaren Turned into Snow Bear in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-23",
@@ -6173,14 +6381,6 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-21",
-      "time": "4:00 PM",
-      "what": "#mlbb",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-24",
       "time": "8:00 AM",
       "what": "The Police Car Was Safe… The Auto Wasn't!",
@@ -6197,28 +6397,12 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-22",
-      "time": "4:00 PM",
-      "what": "#mlbb",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-19",
       "time": "11:00 AM",
       "what": "BaBa Ko Monster Se Bachaya | Part 2 | Part 1",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-23",
-      "time": "4:00 PM",
-      "what": "#mlbb",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-20",
@@ -6229,28 +6413,12 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-24",
-      "time": "4:00 PM",
-      "what": "Power 1 Mortis Prestige (NO TEAMING)",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-21",
       "time": "11:00 AM",
       "what": "BaBa Ko Monster Se Bachaya | Part 2 | Part 3",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-25",
-      "time": "4:00 PM",
-      "what": "Going Inside the Pyramid in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-22",
@@ -6261,28 +6429,12 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-26",
-      "time": "4:00 PM",
-      "what": "Backroom Basement Secret Chest in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-23",
       "time": "11:00 AM",
       "what": "BaBa Ko Monster Se Bachaya | Part 2 | Part 5",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-27",
-      "time": "4:00 PM",
-      "what": "TOP 10 FORBIDDEN Secrets & Bugs in SUPER BEAR ADVENTURE",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-24",
@@ -6293,28 +6445,12 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-28",
-      "time": "4:00 PM",
-      "what": "Purple Honey Bear in the Desert Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-25",
       "time": "11:00 AM",
       "what": "Monster Or Baba | Part 2",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-29",
-      "time": "4:00 PM",
-      "what": "Basement Secret Sewers in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-26",
@@ -6325,28 +6461,12 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-01-30",
-      "time": "4:00 PM",
-      "what": "Rainbow Bear Enter the Secret Igloo in the hive Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-27",
       "time": "11:00 AM",
       "what": "Monster Or Baba | Part 4",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-01-31",
-      "time": "4:00 PM",
-      "what": "Forbidden Way of Complete the Mission in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-28",
@@ -6357,28 +6477,12 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-02-01",
-      "time": "4:00 PM",
-      "what": "Secret Easter Egg in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-29",
       "time": "11:00 AM",
       "what": "Baba Aur Camera Man Monster (Live Stream) | Part 1",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-02-02",
-      "time": "4:00 PM",
-      "what": "Forbidden Secrets and Bugs in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-01-30",
@@ -6389,28 +6493,12 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-02-03",
-      "time": "4:00 PM",
-      "what": "Secret Way of Climb Golden Statue in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-01-31",
       "time": "11:00 AM",
       "what": "Baba Aur Camera Man Monster (Live Stream) | Part 3",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-02-04",
-      "time": "4:00 PM",
-      "what": "Baaren Brothers Saddest Story in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-02-01",
@@ -6421,28 +6509,12 @@
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
     },
     {
-      "date": "2027-02-05",
-      "time": "4:00 PM",
-      "what": "Sneaky Ghost in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
-    },
-    {
       "date": "2027-02-02",
       "time": "11:00 AM",
       "what": "Baba Aur Camera Man Monster (Live Stream) | Part 5",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Sabu Tabu Toons - Hindi Cartoon playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Sabu Tabu Toons - Hindi Cartoon"
-    },
-    {
-      "date": "2027-02-06",
-      "time": "4:00 PM",
-      "what": "Kind of Nightmare in Super Bear Adventure",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2027-02-03",
@@ -6717,14 +6789,6 @@
       "playlist": "Forza Horizon Car Driving Gameplay Shorts"
     },
     {
-      "date": "2026-12-25",
-      "time": "5:00 PM",
-      "what": "Ghar Par Bazaar Jaisa Veg Pizza Recipe 🍕 | Pizza Banane Ki Recipe",
-      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Ghar Ka Khana - Food Recipe Videos playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
-      "kind": "Video / Reel",
-      "playlist": "Ghar Ka Khana - Food Recipe Videos"
-    },
-    {
       "date": "2026-12-26",
       "time": "5:00 PM",
       "what": "MrBeast Clip 1",
@@ -6755,14 +6819,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Taxi Simulator Car Driving Gameplay playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Horizontal Video",
       "playlist": "Taxi Simulator Car Driving Gameplay"
-    },
-    {
-      "date": "2026-12-30",
-      "time": "5:00 PM",
-      "what": "The Crystalline Lagoon NEW Level in SUPER BEAR ADVENTURE Update 13.0.0",
-      "where": "YouTube dono channels — Enjoy Multi Games + Hindi Studio (Buddy Fun Gaming - Roblox Shorts playlist)",
-      "kind": "Short / Reel",
-      "playlist": "Buddy Fun Gaming - Roblox Shorts"
     },
     {
       "date": "2026-12-30",
