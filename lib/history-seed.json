@@ -7325,7 +7325,7 @@
     {
       "date": "2027-01-01",
       "time": "5:00 PM",
-      "what": "Car Commentary Part 4 (V2 approval pending)",
+      "what": "Car Commentary Part 4 (V2 approved)",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
       "playlist": "Taxi Simulator Car Driving Gameplay",
       "kind": "Horizontal Video"
@@ -7717,7 +7717,7 @@
     {
       "date": "2026-12-31",
       "time": "2:30 PM",
-      "what": "Car Commentary Part 3 — Facebook copy (V2 approval pending)",
+      "what": "Car Commentary Part 3 — Facebook copy (V2 approved)",
       "where": "Facebook Enjoy Multi Games",
       "playlist": "Taxi Simulator Car Driving Gameplay",
       "kind": "Horizontal Video"
@@ -7725,8 +7725,16 @@
     {
       "date": "2026-12-31",
       "time": "5:00 PM",
-      "what": "Car Commentary Part 3 (V2 approval pending)",
+      "what": "Car Commentary Part 3 (V2 approved)",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
+      "playlist": "Taxi Simulator Car Driving Gameplay",
+      "kind": "Horizontal Video"
+    },
+    {
+      "date": "2027-01-01",
+      "time": "2:30 PM",
+      "what": "Car Commentary Part 4 — Facebook copy (V2 approved)",
+      "where": "Facebook Enjoy Multi Games",
       "playlist": "Taxi Simulator Car Driving Gameplay",
       "kind": "Horizontal Video"
     }
