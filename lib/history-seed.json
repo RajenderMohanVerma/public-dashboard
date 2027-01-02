@@ -6500,6 +6500,62 @@
       "comments": 1,
       "thumbnail": null,
       "kind": "reel"
+    },
+    {
+      "id": "youtube:zaVdFuv1vBQ",
+      "accountKey": "yt_enjoy",
+      "platform": "youtube",
+      "videoId": "zaVdFuv1vBQ",
+      "title": "😱 हरियाणवी इतनी आसान? झोटे ने झूठ बोल्या! 🤣 Haryanvi Is Easy Right? #shorts",
+      "link": "https://youtube.com/shorts/zaVdFuv1vBQ",
+      "publishedAt": "2027-01-02T03:06:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "short"
+    },
+    {
+      "id": "youtube:lL2x9jYkOmI",
+      "accountKey": "yt_hindi",
+      "platform": "youtube",
+      "videoId": "lL2x9jYkOmI",
+      "title": "🤣 झूठ बोलते ही झाड़ पड़ी! Haryanvi Comedy Tongue Twister 😂 #shorts #funny",
+      "link": "https://youtube.com/shorts/lL2x9jYkOmI",
+      "publishedAt": "2027-01-02T03:11:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "short"
+    },
+    {
+      "id": "instagram:DhrY0eSzL2j",
+      "accountKey": "ig_enjoy",
+      "platform": "instagram",
+      "videoId": "DhrY0eSzL2j",
+      "title": "😱 हरियाणवी इतनी आसान? झोटे ने झूठ बोल्या! 🤣 Haryanvi Is Easy Right? #shorts",
+      "link": "https://www.instagram.com/p/DhrY0eSzL2j/",
+      "publishedAt": "2027-01-02T03:15:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
+    },
+    {
+      "id": "instagram:DhrZNAbTzgd",
+      "accountKey": "ig_hindi",
+      "platform": "instagram",
+      "videoId": "DhrZNAbTzgd",
+      "title": "😱 हरियाणवी इतनी आसान? झोटे ने झूठ बोल्या! 🤣 Haryanvi Is Easy Right? #shorts",
+      "link": "https://www.instagram.com/p/DhrZNAbTzgd/",
+      "publishedAt": "2027-01-02T03:18:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
     }
   ],
   "history": [
@@ -7945,7 +8001,7 @@
     {
       "date": "2027-01-01",
       "time": "8:30 AM",
-      "what": "AkshitVFX video (roz ek)",
+      "what": "Rajasthani Is Easy Part 1 (AkshitVFX)",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
       "playlist": "Funny Tongue Twister Shorts",
       "kind": "Short / Reel"
@@ -8025,7 +8081,7 @@
     {
       "date": "2027-01-02",
       "time": "8:30 AM",
-      "what": "AkshitVFX video (roz ek)",
+      "what": "Haryanvi Is Easy, Jhoot Wala (AkshitVFX)",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
       "playlist": "Funny Tongue Twister Shorts",
       "kind": "Short / Reel"
@@ -8121,7 +8177,7 @@
     {
       "date": "2027-01-03",
       "time": "8:30 AM",
-      "what": "AkshitVFX video (roz ek)",
+      "what": "Rajasthani Is Easy, Right? Part 1 — 26 Dec wala (AkshitVFX)",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
       "playlist": "Funny Tongue Twister Shorts",
       "kind": "Short / Reel"
@@ -8225,7 +8281,7 @@
     {
       "date": "2027-01-04",
       "time": "8:30 AM",
-      "what": "AkshitVFX video (roz ek)",
+      "what": "Punjabi Is Easy, Right? (AkshitVFX)",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
       "playlist": "Funny Tongue Twister Shorts",
       "kind": "Short / Reel"
@@ -8505,7 +8561,7 @@
     {
       "date": "2027-01-05",
       "time": "8:30 AM",
-      "what": "AkshitVFX video (roz ek)",
+      "what": "Rajasthan Is Easy Part 2 (AkshitVFX)",
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
       "playlist": "Funny Tongue Twister Shorts",
       "kind": "Short / Reel"
@@ -8957,6 +9013,14 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Bus Driving Simulator Gameplay - Indian Bus Driver playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
       "kind": "Short / Reel",
       "playlist": "Bus Driving Simulator Gameplay - Indian Bus Driver"
+    },
+    {
+      "date": "2027-01-06",
+      "time": "8:30 AM",
+      "what": "Bhojpuri Is Easy Right! Part 2 (AkshitVFX)",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Funny Tongue Twister Shorts"
     }
   ]
 }
