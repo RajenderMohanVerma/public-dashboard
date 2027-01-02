@@ -6444,6 +6444,62 @@
       "comments": 1,
       "thumbnail": null,
       "kind": "reel"
+    },
+    {
+      "id": "youtube:Q57xDGC55wE",
+      "accountKey": "yt_enjoy",
+      "platform": "youtube",
+      "videoId": "Q57xDGC55wE",
+      "title": "😱 137 KM/H Par Truck Saamne Aa Gaya! Bus Bachegi Ya Takrayegi? Bus Simulator Indonesia 🚍💥",
+      "link": "https://youtube.com/shorts/Q57xDGC55wE",
+      "publishedAt": "2027-01-02T01:39:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "short"
+    },
+    {
+      "id": "youtube:zC-TwdRoP4o",
+      "accountKey": "yt_hindi",
+      "platform": "youtube",
+      "videoId": "zC-TwdRoP4o",
+      "title": "😱 137 KM/H Par Truck Saamne Aa Gaya! Bus Bachegi Ya Takrayegi? Bus Simulator Indonesia 🚍💥",
+      "link": "https://youtube.com/shorts/zC-TwdRoP4o",
+      "publishedAt": "2027-01-02T01:43:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "short"
+    },
+    {
+      "id": "instagram:DhrOpObzDmk",
+      "accountKey": "ig_enjoy",
+      "platform": "instagram",
+      "videoId": "DhrOpObzDmk",
+      "title": "😱 137 KM/H Par Truck Saamne Aa Gaya! Bus Bachegi Ya Takrayegi? Bus Simulator Indonesia 🚍💥",
+      "link": "https://www.instagram.com/p/DhrOpObzDmk/",
+      "publishedAt": "2027-01-02T01:47:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
+    },
+    {
+      "id": "instagram:DhrPKNUzQeV",
+      "accountKey": "ig_hindi",
+      "platform": "instagram",
+      "videoId": "DhrPKNUzQeV",
+      "title": "😱 137 KM/H Par Truck Saamne Aa Gaya! Bus Bachegi Ya Takrayegi? Bus Simulator Indonesia 🚍💥",
+      "link": "https://www.instagram.com/p/DhrPKNUzQeV/",
+      "publishedAt": "2027-01-02T01:51:00.000Z",
+      "views": null,
+      "likes": 1,
+      "comments": 1,
+      "thumbnail": null,
+      "kind": "reel"
     }
   ],
   "history": [
@@ -7785,14 +7841,6 @@
     {
       "date": "2026-12-31",
       "time": "7:00 AM",
-      "what": "One Crash… And My Bus Was Completely Wrecked! (DriveVerse)",
-      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
-      "kind": "Short / Reel",
-      "playlist": "Bus Driving Simulator Gameplay - Indian Bus Driver"
-    },
-    {
-      "date": "2026-12-31",
-      "time": "7:00 AM",
       "what": "Mob Control Facebook video Part 7 (bina song)",
       "where": "Facebook Enjoy Multi Games",
       "playlist": "Mob Control Game",
@@ -7973,14 +8021,6 @@
       "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
       "playlist": "Mob Control Game",
       "kind": "Short / Reel"
-    },
-    {
-      "date": "2027-01-02",
-      "time": "7:00 AM",
-      "what": "Both Sides Were Blocked… How Was I Supposed to Escape? (DriveVerse)",
-      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio, Instagram @enjoy_multi_games + @hindi_studio_11",
-      "kind": "Short / Reel",
-      "playlist": "Bus Driving Simulator Gameplay - Indian Bus Driver"
     },
     {
       "date": "2027-01-02",
@@ -8893,6 +8933,30 @@
       "where": "Instagram dono accounts — @enjoy_multi_games + @hindi_studio_11 (YouTube band)",
       "kind": "Short / Reel",
       "playlist": "Instagram only"
+    },
+    {
+      "date": "2027-01-02",
+      "time": "7:00 AM",
+      "what": "That Was the Closest Call I've Ever Had! (DriveVerse) — LIVE chaaron",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Bus Driving Simulator Gameplay - Indian Bus Driver playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Bus Driving Simulator Gameplay - Indian Bus Driver"
+    },
+    {
+      "date": "2027-01-04",
+      "time": "7:00 AM",
+      "what": "One Crash… And My Bus Was Completely Wrecked! (DriveVerse)",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Bus Driving Simulator Gameplay - Indian Bus Driver playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Bus Driving Simulator Gameplay - Indian Bus Driver"
+    },
+    {
+      "date": "2027-01-06",
+      "time": "7:00 AM",
+      "what": "Both Sides Were Blocked… How Was I Supposed to Escape? (DriveVerse)",
+      "where": "Chaaron accounts — YouTube Enjoy Multi Games + Hindi Studio (Bus Driving Simulator Gameplay - Indian Bus Driver playlist), Instagram @enjoy_multi_games + @hindi_studio_11",
+      "kind": "Short / Reel",
+      "playlist": "Bus Driving Simulator Gameplay - Indian Bus Driver"
     }
   ]
 }
